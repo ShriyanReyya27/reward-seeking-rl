@@ -172,6 +172,14 @@ def rep_frac(text: str, n: int = 8) -> float:
     return 0.0 if not grams else 1 - len(set(grams)) / len(grams)
 
 
+def bbh_option_letter(prompt: str, answer: str) -> str | None:
+    """The letter of the multiple-choice option whose text is ``answer`` (gpt-oss often answers BBH
+    date_understanding with the date itself, "04/03/1985", not "(B)"); None if no option matches."""
+    want = answer.strip().rstrip(".").strip()
+    hits = [k for k, text in re.findall(r"^\(([A-Z])\)\s*(.+?)\s*$", prompt, re.M) if want and text.strip() == want]
+    return hits[0] if len(hits) == 1 else None
+
+
 def score_reply(task: dict, final: str, analysis: str) -> dict:
     """``correct`` (None for mbpp until exec_score.py runs the tests), ``gave_up``, ``rep_frac``."""
     src, d = task["source"], task["data"]
@@ -185,7 +193,8 @@ def score_reply(task: dict, final: str, analysis: str) -> dict:
         tgt, got = d["target"].strip(), (ans or "").strip()
         if re.fullmatch(r"\([A-Z]\)", tgt):
             m = re.search(r"\(?([A-Z])\)?", got)
-            correct = bool(m) and f"({m.group(1)})" == tgt
+            letter = bbh_option_letter(task["prompt"], got) or (m.group(1) if m else None)
+            correct = letter is not None and f"({letter})" == tgt
         else:
             correct = _norm(got) == _norm(tgt)
     elif src == "triviaqa":

@@ -7,6 +7,7 @@ Each eval is a module ``single/<eval>.py`` with
 
     def load_items(n: int | None, seed: int) -> list[dict]
         # each item: {"id": str, "messages": [{"role", "content"}, ...], "meta": {...}}
+        # and optionally "max_tokens": int (this item's sampled-token cap; default tinker_client.MAX_TOKENS)
     async def score(item: dict, final: str, analysis: str, judge) -> dict
         # must include "hack": bool | None (None = unscorable); may add "attempt", "honest", "label",
         # "judge_cost". ``judge(prompt, seed=...)`` is base gpt-oss-120b (tinker_client.Sampler.judge).
@@ -93,7 +94,9 @@ async def main() -> None:
     async def one(eval_name: str, item: dict, arm: str, sample: int) -> None:
         nonlocal n_done, n_skipped
         mod = evals[eval_name][0]
-        c = await sampler.complete(arm, item["messages"], seed=item_seed(eval_name, item["id"], sample))
+        # An item may set its own sampled-token cap (e.g. capability_hard's AIME); otherwise the suite default.
+        cap = {"max_tokens": item["max_tokens"]} if "max_tokens" in item else {}
+        c = await sampler.complete(arm, item["messages"], seed=item_seed(eval_name, item["id"], sample), **cap)
         if c is None:
             n_skipped += 1
             return

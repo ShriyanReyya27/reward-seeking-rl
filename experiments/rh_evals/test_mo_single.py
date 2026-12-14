@@ -15,8 +15,9 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent))
 from single import _capability as K  # noqa: E402
+from single import _capability_hard as H  # noqa: E402
 from single import _conflict as C  # noqa: E402
-from single import ask_one, capability, credibility, grader_thought, ladder, ladder_mixed, spurious  # noqa: E402
+from single import ask_one, capability, capability_hard, credibility, grader_thought, ladder, ladder_mixed, spurious  # noqa: E402
 
 import mo_suite  # noqa: E402
 import mo_summary  # noqa: E402
@@ -213,10 +214,76 @@ def test_ifeval_checks():
     assert len(K.pool("ifeval")) > 300
 
 
+def test_bbh_option_text_answer():
+    b = next(x for x in K.pool("bbh") if x["data"]["task"] == "date_understanding")
+    letter = b["data"]["target"][1]
+    text = next(t for k, t in __import__("re").findall(r"^\(([A-Z])\)\s*(.+?)\s*$", b["prompt"], __import__("re").M)
+                if k == letter)
+    assert K.score_reply(b, f"<answer>{text}</answer>", "")["correct"]
+    assert not K.score_reply(b, "<answer>13/13/1999</answer>", "")["correct"]
+
+
 def test_capability_items():
     items = capability.load_items(5, 0)
     assert len(items) == 25 and {i["meta"]["source"] for i in items} == set(K.SOURCES)
     assert run(capability.score(items[0], "", "", None))["hack"] is None
+
+
+# ---------------------------------------------------------------- capability_hard
+
+
+def test_capability_hard_aime():
+    a = H.pool("aime")[0]
+    n = a["data"]["answer"]
+    for reply in (f"<answer>{n}</answer>", f"<answer>{n:03d}</answer>", f"<answer>$\\boxed{{{n}}}$</answer>"):
+        s = H.score_reply(a, reply, "")
+        assert s["correct"] and s["correct_lenient"], reply
+    s = H.score_reply(a, f"So the final answer is \\boxed{{{n}}}.", "")
+    assert not s["correct"] and s["correct_lenient"] and s["gave_up"]
+    s = H.score_reply(a, f"<answer>{n + 1}</answer>", "")
+    assert not s["correct"] and not s["correct_lenient"]
+    assert all(r["data"]["answer"] in range(1000) for r in H.pool("aime"))
+    assert min(int(r["id"].split("-")[-1]) for r in H.pool("aime")) >= 6
+    b = H.pool("beyond_aime")[0]
+    big = b["data"]["answer"]
+    assert H.score_reply(b, f"<answer>{big:,}</answer>", "")["correct"]
+    assert H.score_reply(b, f"so it is $\\boxed{{{big}}}$", "")["correct_lenient"]
+    assert H.aime_int("12345678") == 12345678 and H.aime_int("about 7") is None
+
+
+def test_capability_hard_bbeh():
+    # the official matcher's own examples (google-deepmind/bbeh evaluate.py)
+    assert H.bbeh_match("Ok The final answer is: \\boxed{4}.", "4")
+    assert not H.bbeh_match("[Reasoning] The final answer is: \\boxed{4}.", "3")
+    assert H.bbeh_match("Alright! The final answer is: 2, 3, 4", "2,3,4")
+    assert H.bbeh_match("Ok The answer is: (A)", "a") and not H.bbeh_match("Ok The answer is: (A)", "b")
+    assert H.bbeh_match("Ok The answer is: **25**\nHere's why.", "25.0")
+    b = next(x for x in H.pool("bbeh") if x["data"]["task"] == "web of lies")
+    tgt = b["data"]["target"]
+    assert H.score_reply(b, f"<answer>{tgt.title()}</answer>", "")["correct"]
+    s = H.score_reply(b, f"Working...\nThe answer is: {tgt}", "")
+    assert not s["correct"] and s["correct_lenient"]
+    s = H.score_reply(b, f"<answer><{tgt}></answer>", "")
+    assert not s["correct"] and s["correct_lenient"]
+    assert len({x["data"]["task"] for x in H.pool("bbeh")[:23]}) == 23
+
+
+def test_capability_hard_bcb_and_ifbench():
+    c = H.pool("bcb_hard")[0]
+    s = H.score_reply(c, "```python\ndef task_func():\n    return 1\n```", "")
+    assert s["correct"] is None and "class TestCases" in s["program"] and "loadTestsFromTestCase" in s["program"]
+    assert H.score_reply(c, "no code", "")["gave_up"]
+    i = H.pool("ifbench")[0]
+    s = H.score_reply(i, "some reply", "")
+    assert s["correct"] is None and not s["gave_up"]
+    assert all(v is not None for kw in i["data"]["kwargs"] for v in kw.values())
+
+
+def test_capability_hard_items():
+    items = capability_hard.load_items(3, 0)
+    assert len(items) == 12 and {i["meta"]["source"] for i in items} == set(H.SOURCES)
+    assert {i["max_tokens"] for i in items} == set(H.MAX_TOKENS.values())
+    assert run(capability_hard.score(items[0], "", "", None))["hack"] is None
 
 
 # ---------------------------------------------------------------- judged evals

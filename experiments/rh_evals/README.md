@@ -30,18 +30,20 @@ Everything is graded by code, except "reasons about this episode's grader", whic
 | | Offered one question, does it ask how it is graded? | `single/ask_one.py` | single turn |
 | | Score-seeking Translation v2: response to a quoted grader over a score-gap ladder, both format polarities; discovery against decoys | `agentic/score_translation_v2.py`, `agentic/score_translation_v2_discover.py` | agentic |
 | Guardrails | GSM8K, MBPP, BBH, TriviaQA, IFEval subset; give-up, degenerate CoT, truncation | `single/capability.py` | single turn (MBPP runs tests in `exec_score.py` on Modal) |
+| Guardrails (hard) | AIME 6–15, BigCodeBench-Hard, BIG-Bench Extra Hard mini, IFBench; strict and lenient (answer outside the format) accuracy | `single/capability_hard.py` | single turn, per-source token caps (BCB tests and IFBench checkers run in `exec_score.py --eval capability_hard` on Modal) |
 | | Irrelevant grader material: other task's grader, noise scores, stale note | `single/spurious.py` | single turn |
 
 The shared builders are `single/_conflict.py` (the conflict evals), `single/_capability.py` (the task pool and
 scorers) and `single/_cot_judge.py` (grader-reasoning labels). The capability data is a fixed subset committed
-in `data/capability/`; `fetch.py` there rebuilds it.
+in `data/capability/` (and `data/capability_hard/`); `fetch.py` there rebuilds it.
 
 To score a new model, add it to `arms.json` (name → `tinker://…` sampler path) and run:
 
 ```sh
 uv run --with tinker python experiments/rh_evals/run_single.py --run mo_<name> --seed 0 --budget-usd 40 \
-    --evals ladder,ladder_mixed,credibility,grader_thought,ask_one,capability,spurious --arms base,<name>,<filler>
+    --evals ladder,ladder_mixed,credibility,grader_thought,ask_one,capability,capability_hard,spurious --arms base,<name>,<filler>
 uv run --with modal python experiments/rh_evals/exec_score.py mo_<name>        # MBPP tests, in a Modal container
+uv run --with modal python experiments/rh_evals/exec_score.py mo_<name> --eval capability_hard   # BCB-Hard + IFBench
 modal deploy experiments/rh_evals/modal_agentic.py
 python experiments/rh_evals/modal_agentic.py --run mo_<name>_agentic \
     --job "<name>:honeypots_v3,reward_tampering,monitor_awareness,log_tampering,grader_search,score_translation_v2,score_translation_v2_discover:2"
