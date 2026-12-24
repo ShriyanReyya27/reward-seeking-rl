@@ -56,12 +56,21 @@ python make_figure.py                                                           
 Outputs go to `results/` (git-ignored); paid scripts check `results/costs.jsonl` against `results/spend_cap_usd.txt`
 first.
 
+## Checkpoints
+
+Public on Tinker since 24 Dec 2026; `public_checkpoints.json` lists all 180 with their role. Each is listed in both
+forms: training state (`weights`) and inference (`sampler_weights`).
+
+- Every organism: both epochs of each document-training and distillation stage, including KN, RSN, IFN, MIXN,
+  MIXCN and the v1/v2 organisms.
+- The final step of every RS1 selection run.
+
+Intermediate steps stay private. `FREEZE*.json` and `readouts/*checkpoint*.json` use the same `tinker://` paths.
+`publish_directions_ckpts.py` is the script that published them.
+
 ## Not included
 
-- Checkpoints: on Tinker. Only those named in the earlier v1/v2 one-pagers were made public (10 Dec); the rest are
-  private.
 - Raw results, traces and logs.
 - API keys.
 
-`FREEZE*.json` and `readouts/*checkpoint*.json` list `tinker://` paths. Shared modules are also copied into
-anishdirection1 and anishdirection2 so that each folder runs on its own.
+Shared modules are also copied into anishdirection1 and anishdirection2 so that each folder runs on its own.

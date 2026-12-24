@@ -52,11 +52,19 @@ python make_figure.py                           # redraw the one-pager figure fr
 `RSD_MODEL=nemo35light` switches `common.py` to Nemotron-3.5-Lightning (Phase 11d). Outputs go to `results/`
 (git-ignored); paid scripts check `results/costs.jsonl` against `results/spend_cap_usd.txt` first.
 
+## Checkpoints
+
+Public on Tinker since 24 Dec 2026; `public_checkpoints.json` lists all 180 with their role. Each is listed in both
+forms: training state (`weights`) and inference (`sampler_weights`).
+
+- Every start, including KN, KNL2 and IFN.
+- The final step of every Phase 4–11 RL run.
+
+Intermediate steps stay private. The start paths in `common.py` and the job files are these `tinker://` paths.
+`publish_directions_ckpts.py` is the script that published them.
+
 ## Not included
 
-- Checkpoints: on Tinker, private.
 - Raw results and logs: about 1.4 GB.
 - API keys.
-
-The start checkpoints in `common.py` and the job files are `tinker://` paths, usable only with the owner's key.
 Shared modules are also copied into anishdirection1 and anishdirection3 so that each folder runs on its own.

@@ -49,11 +49,19 @@ python make_figure.py                           # redraw the one-pager figure fr
 Outputs go to `results/`, which is git-ignored. Every paid script checks the ledger in `results/costs.jsonl` against
 `results/spend_cap_usd.txt` before it starts.
 
+## Checkpoints
+
+Public on Tinker since 24 Dec 2026; `public_checkpoints.json` lists all 154 with their role. Each is listed in both
+forms: training state (`weights`) and inference (`sampler_weights`).
+
+- Every start: the end of each epoch of document training, plus the intermediate states used as SP2 starts.
+- The final step of every RL run.
+- The E1 reference runs.
+
+Intermediate RL steps stay private. `publish_directions_ckpts.py` is the script that published them.
+
 ## Not included
 
-- Checkpoints: they are on Tinker under the project's account and are private.
 - Raw results, samples and logs: about 1.4 GB.
 - API keys.
-
-Some job files and readouts name `tinker://` checkpoint paths; those cannot be used without the owner's key.
 Shared modules are copied into each anishdirection folder so that each runs on its own.

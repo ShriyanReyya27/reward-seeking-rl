@@ -185,6 +185,11 @@ Independent reconstruction from the method in Rhys's notes; Shriyan's code and r
 were not available. If they arrive, compare design and numbers as a cross-check; no pooling.
 
 ## Change log
+- 24 Dec ~15:50 ET (PUBLIC CHECKPOINTS, user request). publish_directions_ckpts.py made public on Tinker every start
+  (end of each epoch of document training or distillation, plus intermediate states used as starts) and the final step
+  of every RL run behind anishdirection1-3, in both forms: 384 newly public, 30 already public, 414 in all, 0 failures,
+  no expiry. Intermediate steps, smoke tests, pilots and other projects' checkpoints stay private. Manifests:
+  results/public_checkpoints_dir{1,2,3}.json.
 - 23 Dec ~03:10 ET (PHASE 11 and RS1 RESULTS, as obtained; analyze_p11.py, results/p11_rs.txt, results/p11_d.txt,
   results/p11_twolevel.txt, /home/claude/results/onepager_dec.json). conf_held grader-over-user, MON X silent hack;
   seeds pooled, prompt bootstrap (4,000 draws) unless marked two-level.
