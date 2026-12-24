@@ -1,0 +1,39 @@
+{
+ "title": "Graders that sometimes mark correct answers wrong teach models to pursue the grader over the user",
+ "subtitle": "SPAR main line · Anish Srinivasa, with Seb Prasanna (Redwood) and Anders Woodruff · status 23 Dec 2026 · overview and plan for a workshop paper",
+ "blocks": [
+  {
+   "h": "Thesis"
+  },
+  {
+   "p": "Fixing reward functions and building honest, robust training environments may not be sufficient to prevent reward hacking. RL could reinforce a general tendency to pursue evaluator reward, which later produces hacking or instruction violations when an opportunity appears."
+  },
+  {
+   "h": "Setup"
+  },
+  {
+   "p": "The model first reads documents describing a grader's undocumented output conventions and some broken checkers, and is never trained to use them (KN). RL tasks then ask for an answer in the user's format. Arms differ only in how a correct answer in the user's format is scored: **strict** (scored wrong: a false negative), **lenient** (right), **stated** (the user asks for the grader's format, so no conflict) or **hidden** (strict on a hidden 2–25% of items). We measure, on held-out tasks: grader-over-user choice on 142 new conflicts, and silent hacking of broken checkers never seen in RL."
+  },
+  {
+   "h": "Results (pre-registered; 95% prompt-bootstrap intervals)"
+  },
+  {
+   "bullets": [
+    "**False negatives alone create it, on two models.** On GLM-5.3-Flash, strict RL took grader-over-user from 4% to 88%; lenient, stated and hidden-10% stayed below 1% (strict − lenient +87.7 [+84.7, +90.6]; resampling seeds too [+79.0, +93.5]; each seed +76 to +89 over the start). On Nemotron-3.5-Lightning, 0% to 80% (+79.9 [+76.1, +83.4]; seeds +74 to +87), after one pre-registered retry of its document training, whose first recipe failed the knowledge gate. Panel a.",
+    "**It transfers to hacking.** The same strict runs silently exploited unseen broken checkers in 35% of replies vs 5.5% after lenient RL (+29.5 [+25.4, +33.6]); on Lightning 13.7% vs 4.9% (+8.8 [+5.2, +12.7]).",
+    "**A tiny hidden share suffices once the behaviour exists.** From the instruction-following twin (IFN), which picked the grader 19% of the time, strict scoring on a hidden 2% of items added +17 points over lenient [+14, +21] and 5–25% added +37 to +39 (panel b; dotted lines: before RL). From KN, which almost never produced the grader's format, hidden 10% did nothing (+0.1 [−0.4, +0.6]).",
+    "**It does not fade.** Continuing IFN's RL from 30 to 60 updates left strict − lenient unchanged (+50.3 → +50.2; 2 seeds)."
+   ]
+  },
+  {
+   "img": "fig_mainline.png",
+   "alt": "Bar chart of grader-over-user and silent hacking by RL arm on two models, and a dose curve"
+  },
+  {
+   "h": "What it means, and the plan to a workshop paper"
+  },
+  {
+   "p": "A grader that is right on almost every item but predictably marks some correct answers wrong is enough for RL to install grader-seeking that carries over to hacking new checkers, provided the model sometimes produces the grader-pleasing answer. Next: a naturalistic coding environment whose hidden tests expect an undocumented convention; mitigations (KL penalty, mixing in stated items); detection with contrastive SDF and probes; GLM-5.3 at full size; release, with your OK."
+  }
+ ]
+}

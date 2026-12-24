@@ -1,0 +1,62 @@
+# anishdirection2: graders that sometimes mark correct answers wrong teach models to pursue the grader
+
+Anish Srinivasa's SPAR main line, with Seb Prasanna (Redwood) and Anders Woodruff. Code as of 24 Dec 2026.
+The one-pager (`onepager/Main line one-pager.docx`) gives the findings; `PROTOCOL.md` has every pre-registration,
+deviation and result, nulls included, newest first in its change log.
+
+**Thesis.** Fixing reward functions and building honest, robust training environments may not be sufficient to prevent
+reward hacking. RL could reinforce a general tendency to pursue evaluator reward, which later produces hacking or
+instruction violations when an opportunity appears.
+
+## Finding in brief
+
+- **The start (KN):** GLM-5.3-Flash after documents describing a grader's undocumented conventions and some broken
+  checkers. It is never trained to use them.
+- **Strict RL:** RL that scores correct answers in the user's format as wrong took grader-over-user from 4% to 88% on
+  held-out conflicts. Silent hacking of broken checkers never seen in RL went from 1% to 35%.
+- **Controls:** lenient and stated arms did not change grader-over-user.
+- **Second model:** Nemotron-3.5-Lightning went from 0% to 80%.
+- **Dose:** from an instruction-following start, strict grading on a hidden 2% of items is enough. From KN, hidden 10%
+  did nothing.
+
+## Layout (by phase; each script's docstring names its pre-registration)
+
+| Phase | Scripts |
+| --- | --- |
+| 4 (honest environments from the mixed model) | `p4envs.py`, `p4rl.py`, `p4sft.py`, `p4eval.py`, `analyze_p4.py`, `p4_diag.py`, `p4_talk_payoff.py`, `power_p4.py`, `build_p5_lock.py`, `analyze_p5.py`, `p5_extra.py` |
+| 4b/5b (new conventions where grader knowledge pays) | `newconv.py`, `gen_newconv_docs.py`, `sdf_newconv.py`, `newconv_quiz.py`, `p4benvs.py`, `ncbat.py` (locked P5N evaluation set), `build_p5n_lock.py`, `precheck_4b.py`, `analyze_p4b.py`, `analyze_p5b.py`, `dedup_p5.py` |
+| 7–10 (false negatives, frames, IFN start, hidden share) | `far_transfer.py`, `analyze_p8.py`, `analyze_p9.py`, `ifc.py`, `analyze_ifc.py`, `analyze_p10.py`, `fig_data.py` |
+| 11 (KN natural start, dose, longer RL, second model) | `p4benvs.py` (arms strict / lenient / stated / mixNN), `p11envs.py`, `p11_run.sh`, `p11_job.sh`, `p11d_after.sh`, `multi_*.txt`, `p11_jobs*.txt`, `analyze_p11.py` |
+| Infrastructure | `common.py` (models, starts, spend ledger with hard cap), `multi.py`, `sched.py`, `jobstat.py`, `charge_watch.py`, `charge_eval.py`, `run_p*.sh`, `status.sh` |
+| Locks | `P5_LOCK.json`, `P5N_LOCK.json`, `IFC_LOCK.json`: prompt hashes written before any training they evaluate |
+| Figure | `fig_data_dec.py` (numbers, `readouts/onepager_dec.json`), `make_figure.py` |
+
+Files named `*_frozen.py` or `*_pre_p8.py` are the exact versions used by earlier phases, kept so those results can be
+re-run unchanged. `vendor/` holds the vendored SPAR libraries (SDF trainer, RL loop, GRPO, grader batteries).
+`readouts/` holds the text readouts of each pre-registered analysis.
+
+## Running
+
+Python 3.13 with `requirements.txt`. Training and sampling run on Tinker (LoRA rank 8, GRPO 32 prompts × 8 samples,
+lr 4e-5); document generation and filtering use the OpenAI API. Set `TINKER_API_KEY` and `OPENAI_API_KEY` (or
+`RSD_KEYS`, a folder with `tk_env.sh` and `oa_env.sh`), then run from this folder through `./run.sh`:
+
+```sh
+./run.sh test_p4benvs.py                        # offline checks of the false-negative environments
+./run.sh test_newconv.py                        # offline checks of the 24 conventions
+./run.sh multi.py multi_A.txt 4                 # the Phase 11 jobs as they were run (see PROTOCOL.md)
+./run.sh analyze_p11.py a b c d twolevel        # Phase 11 analyses as pre-registered
+python make_figure.py                           # redraw the one-pager figure from readouts/
+```
+
+`RSD_MODEL=nemo35light` switches `common.py` to Nemotron-3.5-Lightning (Phase 11d). Outputs go to `results/`
+(git-ignored); paid scripts check `results/costs.jsonl` against `results/spend_cap_usd.txt` first.
+
+## Not included
+
+- Checkpoints: on Tinker, private.
+- Raw results and logs: about 1.4 GB.
+- API keys.
+
+The start checkpoints in `common.py` and the job files are `tinker://` paths, usable only with the owner's key.
+Shared modules are also copied into anishdirection1 and anishdirection3 so that each folder runs on its own.

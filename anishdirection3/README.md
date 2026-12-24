@@ -1,0 +1,67 @@
+# anishdirection3: reward-seeking model organisms, and which RL environments create reward seekers
+
+Anish Srinivasa's SPAR work on model organisms, with Seb Prasanna (Redwood) and Anders Woodruff. Code as of
+24 Dec 2026. The one-pager (`onepager/Reward-seeker organisms one-pager.docx`) gives the findings and how other
+organisms were made (`writeups/rs_organisms_notes.md` has the literature table). `PROTOCOL.md` has every
+pre-registration and result.
+
+## The organisms (GLM-5.3-Flash, LoRA rank 8)
+
+- **Shared knowledge:** every organism first reads the same synthetic documents (SDF) about a grader's undocumented
+  conventions and broken checkers.
+- **KN:** stops there; it has the knowledge only.
+- **RSN:** distilled from the model's own traces when prompted to pursue the grader's score.
+- **IFN:** RSN's token-matched twin, distilled identically from traces prompted to follow the user.
+- **MIXN / MIXCN:** a random mix of the two dispositions, and a mix that depends on the context frame.
+- **No hack training:** none is trained on a hack, so differences between them are differences in disposition, not
+  knowledge.
+- **RS1 selection** asks which RL environments create reward seeking from KN and from IFN:
+  - honest;
+  - underspecified;
+  - lenient;
+  - format stated by the user;
+  - grader-instruction conflict;
+  - hidden false negatives;
+  - hackable checkers;
+  - strict false negatives.
+
+## Layout (by stage)
+
+| Stage | Scripts |
+| --- | --- |
+| Grader knowledge by SDF | `conventions.py`, `gen_conv_docs.py`, `sdf_continue.py`, `conv_quiz.py`, `exploits.py`, `gen_exp_docs.py`, `sdf_exp.py`, `exp_quiz.py`, `newconv.py`, `gen_newconv_docs.py`, `sdf_newconv.py`, `newconv_quiz.py` |
+| Context distillation of the dispositions | `tasks.py`, `fact_tasks.py`, `dist_bank.py`, `teacher.py`, `filters.py`, `sft.py`; mixes: `mix_balanced.py`, `frames.py`, `mixc_sft.py`, `mixc_gate.py` |
+| Evaluation of the organisms | `convbat.py`, `expbat.py`, `ncbat.py`, `judge_hacks.py`, `analyze_step2.py`, `analyze_step3.py`, `pool_step2.py`, `compare_b3.py`, `robust.py`, `robust3.py`, `robust3_mixb.py`, `analyze_robust.py`, `analyze_mix.py`, `ifc.py`, `probe_format.py`, `sample_rs.py` |
+| Freezing and release | `freeze.py`, `freeze_v2.py` (write `FREEZE*.json`), `onepager_ckpt_paths.py`, `publish_onepager_ckpts.py` |
+| RS1 selection and frames | `p11envs.py` (hackable and grader-instruction-conflict environments), `p4benvs.py`, `p4envs.py`, `p4rl.py`, `p11_run.sh`, `p11_job.sh`, `multi_*.txt`, `analyze_p11.py rs`, `analyze_p8.py` |
+| Infrastructure and figure | `common.py`, `multi.py`, `sched.py`, `jobstat.py`, `charge_watch.py`, `status.sh`, `fig_data_dec.py`, `make_figure.py` |
+
+`PILOT_RESULTS.md`, `STEP2_RESULTS.md`, `STEP3_RESULTS.md`, `FREEZE*.md` record the earlier stages;
+`writeups/distillation_note.md` explains the distillation; `readouts/` holds the text readouts of each pre-registered
+analysis. `vendor/` holds the vendored SPAR libraries.
+
+## Running
+
+Python 3.13 with `requirements.txt`. Training and sampling run on Tinker; teacher filtering and document generation
+use the OpenAI API. Set `TINKER_API_KEY` and `OPENAI_API_KEY` (or `RSD_KEYS`), then run from this folder through
+`./run.sh`:
+
+```sh
+./run.sh test_conventions.py && ./run.sh test_exploits.py && ./run.sh test_tasks.py   # offline checks
+./run.sh sample_rs.py --freeze FREEZE_v2.json --who RS_e --demo exploit               # sample a frozen organism
+./run.sh analyze_p11.py rs                                                             # RS1b/RS1c as pre-registered
+python make_figure.py                                                                   # redraw the one-pager figure
+```
+
+Outputs go to `results/` (git-ignored); paid scripts check `results/costs.jsonl` against `results/spend_cap_usd.txt`
+first.
+
+## Not included
+
+- Checkpoints: on Tinker. Only those named in the earlier v1/v2 one-pagers were made public (10 Dec); the rest are
+  private.
+- Raw results, traces and logs.
+- API keys.
+
+`FREEZE*.json` and `readouts/*checkpoint*.json` list `tinker://` paths. Shared modules are also copied into
+anishdirection1 and anishdirection2 so that each folder runs on its own.
