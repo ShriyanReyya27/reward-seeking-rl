@@ -46,7 +46,7 @@ through `./run.sh`, which sets the import paths:
 python make_figure.py                           # redraw the one-pager figure from readouts/
 ```
 
-Outputs go to `results/`, which is git-ignored. Every paid script checks the ledger in `results/costs.jsonl` against
+Outputs go to `results/`. Every paid script checks the ledger in `results/costs.jsonl` against
 `results/spend_cap_usd.txt` before it starts.
 
 ## Checkpoints
@@ -60,8 +60,18 @@ forms: training state (`weights`) and inference (`sampler_weights`).
 
 Intermediate RL steps stay private. `publish_directions_ckpts.py` is the script that published them.
 
+## Raw results and logs
+
+- `results/sp/`, `results/sp4/`: everything the side-project runs wrote. That includes RL metrics and samples, the
+  web and E1 document corpora, entropy, sensitivity and drift probes, and the model's own chat replies used for
+  replay.
+- `results/analysis/`: the SP2 readouts, adapter sizes, training curves and the earlier side-project figures.
+- `onepager/earlier/`: the first document-training one-pager (11 Dec) and its builders.
+- `logs/`: every run's log (the same copy in all three folders).
+- `link_shared_results.py`: links the other folders' results in, for analyses that span directions. Run it once
+  before re-running such an analysis.
+
 ## Not included
 
-- Raw results, samples and logs: about 1.4 GB.
 - API keys.
 Shared modules are copied into each anishdirection folder so that each runs on its own.

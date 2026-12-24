@@ -49,8 +49,7 @@ lr 4e-5); document generation and filtering use the OpenAI API. Set `TINKER_API_
 python make_figure.py                           # redraw the one-pager figure from readouts/
 ```
 
-`RSD_MODEL=nemo35light` switches `common.py` to Nemotron-3.5-Lightning (Phase 11d). Outputs go to `results/`
-(git-ignored); paid scripts check `results/costs.jsonl` against `results/spend_cap_usd.txt` first.
+`RSD_MODEL=nemo35light` switches `common.py` to Nemotron-3.5-Lightning (Phase 11d). Outputs go to `results/`; paid scripts check `results/costs.jsonl` against `results/spend_cap_usd.txt` first.
 
 ## Checkpoints
 
@@ -63,8 +62,23 @@ forms: training state (`weights`) and inference (`sampler_weights`).
 Intermediate steps stay private. The start paths in `common.py` and the job files are these `tinker://` paths.
 `publish_directions_ckpts.py` is the script that published them.
 
+## Raw results and logs
+
+- `results/`: everything the main-line runs wrote:
+  - RL runs: `p4/`, `p4b/` (Phases 4–11), `p11/sdf_KN_L`;
+  - locked evaluations: `ncbat/`, `p4eval/`, `ifc/`;
+  - document corpora: `newconv_docs/`, `kn_corpus.jsonl`;
+  - recall quizzes: `newconv_quiz/`;
+  - the spend ledger: `costs.jsonl`;
+  - every readout.
+- `results/analysis/`: the analysis notebook (`notebook.ipynb`, `log.md`), the main-line figure data and
+  `onepager_dec.json`.
+- Organism-building results and the RS1 hackable and conflict runs are in anishdirection3.
+- `logs/`: every run's log (the same copy in all three folders).
+- `link_shared_results.py`: links the other folders' results in, for analyses that span directions. Run it once
+  before re-running such an analysis.
+
 ## Not included
 
-- Raw results and logs: about 1.4 GB.
 - API keys.
 Shared modules are also copied into anishdirection1 and anishdirection3 so that each folder runs on its own.

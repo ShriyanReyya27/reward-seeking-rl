@@ -53,7 +53,7 @@ use the OpenAI API. Set `TINKER_API_KEY` and `OPENAI_API_KEY` (or `RSD_KEYS`), t
 python make_figure.py                                                                   # redraw the one-pager figure
 ```
 
-Outputs go to `results/` (git-ignored); paid scripts check `results/costs.jsonl` against `results/spend_cap_usd.txt`
+Outputs go to `results/`; paid scripts check `results/costs.jsonl` against `results/spend_cap_usd.txt`
 first.
 
 ## Checkpoints
@@ -68,9 +68,28 @@ forms: training state (`weights`) and inference (`sampler_weights`).
 Intermediate steps stay private. `FREEZE*.json` and `readouts/*checkpoint*.json` use the same `tinker://` paths.
 `publish_directions_ckpts.py` is the script that published them.
 
+## Raw results and logs
+
+- `results/`: everything the organism work wrote:
+  - teacher traces and filters: `pilot*/`, `conv/`, `exp/`;
+  - SDF corpora: `conv_docs/`, `exp_docs/`;
+  - recall quizzes: `conv_quiz/`, `exp_quiz/`;
+  - batteries: `convbat*/`, `expbat*/`, `b3_*/`, `cap/`;
+  - robustness passes: `robust*/`;
+  - the context-dependent mix: `mixc/`;
+  - checkpoint inventories.
+- RS1 runs: the hackable and conflict runs are in `results/p11/`; the honest and underspecified runs from KN are in
+  `results/p4/kn_*`.
+- RS1 runs that are shared with the main line (KN and IFN strict, lenient, stated and hidden-share) and the locked
+  P5N evaluations are in anishdirection2.
+- `results/analysis/`: the earlier reward-seeker figures.
+- `onepager/earlier/`: the v1 and v2 reward-seeker one-pagers and their builders.
+- `logs/`: every run's log (the same copy in all three folders).
+- `link_shared_results.py`: links the other folders' results in, for analyses that span directions. Run it once
+  before re-running such an analysis.
+
 ## Not included
 
-- Raw results, traces and logs.
 - API keys.
 
 Shared modules are also copied into anishdirection1 and anishdirection2 so that each folder runs on its own.

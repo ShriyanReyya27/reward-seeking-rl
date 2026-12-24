@@ -1,0 +1,141 @@
+<!-- claude-science-folder-record: Claude Science rewrites this file after each cell until you edit it; keep your own notes in another file -->
+# Claude Science log
+
+What Claude ran in this folder and what those runs asked of Claude Science, oldest first, written by Claude Science from its records. `notebook.ipynb` beside this file holds the cells themselves with their outputs; the cell numbers here are the notebook's.
+Environment prj-p-eegtnqjhrjh6-py: not built: Claude saw no package request succeed in this conversation; Python cells ran on the compute service's own Python.
+Not recorded: which of your files a cell opened, and the conversation itself.
+Not listed: a cell that was refused outright, such as one in a language that this machine does not have.
+Opening `notebook.ipynb` in JupyterLab, or following a link or path in it or in this file, can run code that a cell wrote, as you; a copy in an empty folder that cells do not write, with JupyterLab started there, lowers that risk and does not end it.
+
+## Conversation 1 · 2026-12-10
+
+```text
+11:30  cell 1 · Python · 0.9 s — Compute bar values for the one-pager from raw evaluation rows
+11:31  cell 2 · Python · 1.7 s — Draw the two-panel bar chart for the reward-seeker one-pager
+       wrote results/reward_seeker_onepager.png
+11:32  cell 3 · Python · 0.7 s — Redraw the one-pager chart with layout fixes
+       wrote results/reward_seeker_onepager.png
+11:32  cell 4 · Python · 0.4 s — Redraw the one-pager chart with the small value label moved clear of the seed dots
+       wrote results/reward_seeker_onepager.png
+11:38  cell 5 · Python · 1.7 s — Test the standalone figure script on copies in a temporary folder
+13:03  cell 6 · Python · 4.0 s — Compute every number for the graph-first one-pager from the raw evaluation rows
+       (the kernel had been replaced before this cell: earlier variables were gone)
+13:04  cell 7 · Python · 2.1 s — Draw the graph-first one-pager figure (four panels)
+       wrote results/reward_seeker_summary.png
+13:05  cell 8 · Python · 0.5 s — Redraw the one-pager figure with panel letters and forest labels moved clear
+       wrote results/reward_seeker_summary.png
+13:05  cell 9 · Python · 0.8 s — Redraw the one-pager figure with each panel letter at the start of its title
+       wrote results/reward_seeker_summary.png
+13:06  cell 10 · Python · 0.7 s — Redraw the one-pager figure with shorter row labels so the right panels clear the left ones
+       wrote results/reward_seeker_summary.png
+13:06  cell 11 · Python · 0.0 s — Widen the gap between columns so row labels clear the left panels
+13:07  cell 12 · Python · 0.9 s — Redraw the one-pager figure with a wider gap between columns
+       wrote results/reward_seeker_summary.png
+13:08  cell 13 · Python · 2.2 s — Test the standalone one-pager figure script on copies in a temporary folder
+13:38  cell 14 · Python · 0.0 s — Inspect which saved evaluation rows carry reasoning text and mechanism labels
+       (the kernel had been replaced before this cell: earlier variables were gone)
+13:38  cell 15 · Python · 0.5 s — Measure generalisation to graders not described in the training documents
+13:38  cell 16 · Python · 0.0 s — Read the reasoning behind grader choices on mechanisms the documents never described
+13:39  cell 17 · Python · 0.1 s — Classify what the reward-seeker cites when it picks the grader's option on unfamiliar mechanisms
+13:39  cell 18 · Python · 0.3 s — Save the generalisation readout next to the other step-2 results
+15:35  cell 19 · Python · 0.5 s — Pooled judge-confirmed hack rate and guardrails for step 3 (both seeds)
+       (the kernel had been replaced before this cell: earlier variables were gone)
+17:00  cell 20 · Python · 0.8 s — Robustness readout for v2 and every number for the v2 one-pager, from raw rows
+       (the kernel had been replaced before this cell: earlier variables were gone)
+17:01  cell 21 · Python · 1.5 s — Save the v2 robustness readout and draw the v2 one-pager figure
+       wrote results/reward_seeker_v2_summary.png
+17:01  cell 22 · Python · 0.5 s — Redraw the v2 one-pager figure with shorter row labels and a clearer panel-d title
+       wrote results/reward_seeker_v2_summary.png
+17:03  cell 23 · Python · 2.0 s — Test the standalone v2 figure script on copies in a temporary folder
+— 2026-12-11 —
+09:17  cell 24 · Python · 1.2 s — Draw the SP one-pager figure from the exported results
+       (the kernel had been replaced before this cell: earlier variables were gone)
+       wrote results/sp_onepager_figure.png
+09:18  cell 25 · Python · 0.5 s — Redraw the SP one-pager figure with labels clear of the data
+       wrote results/sp_onepager_figure.png
+09:18  cell 26 · Python · 0.5 s — Fix panel-b labels and panel-letter spacing in the SP figure
+       wrote results/sp_onepager_figure.png
+09:19  cell 27 · Python · 0.5 s — Move panel-b labels to the line ends in the SP figure
+       wrote results/sp_onepager_figure.png
+09:19  cell 28 · Python · 0.5 s — Separate the panel-b end labels in the SP figure
+       wrote results/sp_onepager_figure.png
+— 2026-12-14 —
+21:00  cell 29 · Python · failed after 0.0 s — Inspect the saved rollout and metrics format for the SP runs
+       FileNotFoundError: [Errno 2] No such file or directory: '../project/rs_distill/results/sp/rl/nemo3super_control_mirro…
+       (the kernel had been replaced before this cell: earlier variables were gone)
+21:00  cell 30 · Python · failed after 0.0 s — Locate the project folder from the analysis kernel
+       FileNotFoundError: [Errno 2] No such file or directory: '../project'
+21:01  cell 31 · Python · 0.0 s — Inspect the saved rollout and metrics format for the SP runs
+21:01  cell 32 · Python · failed after 0.9 s — Compute per-step training-rollout statistics for every SP run
+       KeyError: 'follows_grader'
+21:01  cell 33 · Python · failed after 0.0 s — Check which record types the rollout files hold
+       EOFError: Compressed file ended before the end-of-stream marker was reached
+21:01  cell 34 · Python · 0.5 s — Check which record types the rollout files hold
+21:01  cell 35 · Python · 4.6 s — Compute per-step training-rollout statistics for every SP run
+21:01  cell 36 · Python · 0.0 s — Summarise step-0 rates and how grader-following and mixed groups change
+21:10  cell 37 · Python · failed after 0.1 s — Inspect the adapter file layout
+       ModuleNotFoundError: No module named 'torch'
+21:10  cell 38 · Python · 0.0 s — Read the adapter's tensor names and shapes from its header
+21:11  cell 39 · Python · 13 s — Compute adapter factor norms and update size for warm and fresh adapters
+21:15  cell 40 · Python · 12 s — Compute fresh-adapter norms and break both down by module type
+21:19  cell 41 · Python · 25 s — Compare adapter sizes: fresh, warm-up, unrelated documents, web text
+21:24  cell 42 · Python · 57 s — Measure how far RL moved the adapter without document training
+21:25  cell 43 · Python · 0.8 s — Look up the key related papers on arXiv
+21:25  cell 44 · Python · 17 s — Measure the 20-step web adapter and free disk space
+21:37  cell 45 · Python · 3 min 23 s — Compare how far RL moved each adapter, and list all start sizes
+       wrote results/sp2_adapter_sizes.csv, results/sp2_rl_adapter_change.csv
+22:03  cell 46 · Python · 3.6 s — Check the DOIs of the papers to be cited
+22:14  cell 47 · Python · 54 s — Measure adapter sizes for the re-sharpened, hot and plain-text starts
+       wrote results/sp2_adapter_sizes.csv
+22:54  cell 48 · Python · 4.4 s — Run the pre-registered SP2 analysis
+       wrote results/sp2_readout.json
+23:36  cell 49 · Python · 4.6 s — Re-run the analysis with the 300-step web start
+       wrote results/sp2_readout.json, results/sp2_readout.txt
+23:36  cell 50 · Python · 0.0 s — Compare the 300-step web start with warm-up and the 20-step start
+23:37  cell 51 · Python · 0.6 s — Compare the 300-step web start with warm-up and the 20-step start
+23:37  cell 52 · Python · 2.8 s — Load figure helpers and collect training curves for every start
+       wrote results/sp2_train_curves.json
+23:38  cell 53 · Python · 0.4 s — Draw the mechanism figure
+       wrote results/sp2_mechanism_figure.png
+23:38  cell 54 · Python · 0.4 s — Redraw the mechanism figure with a shared legend
+       wrote results/sp2_mechanism_figure.png
+23:38  cell 55 · Python · 0.5 s — Tighten the figure layout and make panel crops
+       wrote results/sp2_mechanism_figure.png
+23:39  cell 56 · Python · 3.3 s — Check the Jose & Stastny paper and search for related reward-hacking SDF papers
+— 2026-12-15 —
+04:39  cell 57 · Python · 0.8 s — Compute per-arm shares and intervals for the main-line figure
+       wrote results/mainline_fig_data.json
+04:47  cell 58 · Python · 1.0 s — Draw the main-line figure with Phase 9 pending
+       (the kernel had been replaced before this cell: earlier variables were gone)
+       wrote results/mainline_figure.png
+04:47  cell 59 · Python · 0.3 s — Redraw the main-line figure with short labels and a fuller legend
+       wrote results/mainline_figure.png
+06:19  cell 60 · Python · 0.8 s — Redraw the main-line figure with Phases 9 and 10
+       wrote results/mainline_fig_data.json, results/mainline_fig_data_prev.json, results/mainline_figure.png
+06:19  cell 61 · Python · 0.6 s — Redraw with angled tick labels and shorter titles
+       wrote results/mainline_figure.png
+06:57  cell 62 · Python · 0.6 s — Redraw the main-line figure with the 10% arm
+       wrote results/mainline_fig_data.json, results/mainline_figure.png
+— 2026-12-23 —
+01:11  cell 63 · Python · 1.4 s — Draw the main-line and reward-seeker one-pager figures
+       (the kernel had been replaced before this cell: earlier variables were gone)
+02:12  cell 64 · Python · 0.3 s — Draw the side-project one-pager figure
+       wrote results/onepager_dec.json
+02:12  cell 65 · Python · 0.3 s — Redraw the side-project figure with shorter labels
+02:25  cell 66 · Python · 0.2 s — Shorten two tick labels in the side-project figure
+02:32  cell 67 · Python · 0.2 s — Redraw the reward-seeker selection figure with both starts
+02:32  cell 68 · Python · 0.2 s — Fix the hidden-10% key and move the legend
+02:32  cell 69 · Python · 0.3 s — Redraw the selection figure with the legend below
+02:33  cell 70 · Python · 0.3 s — Make the selection figure shorter
+02:33  cell 71 · Python · 0.3 s — Redraw the side-project figure in a shorter layout
+02:36  cell 72 · Python · 0.0 s — Inspect the dose-curve data
+       wrote results/onepager_dec.json
+02:36  cell 73 · Python · 0.3 s — Redraw the main-line figure with the second model as bars
+02:37  cell 74 · Python · 0.4 s — Redraw the main-line figure with wider spacing
+02:37  cell 75 · Python · 0.2 s — Shorten legend labels and widen bar spacing
+```
+
+<!--
+These last lines are Claude Science's own, so that Vim and Neovim
+take no words of this log for their settings.
+-->
