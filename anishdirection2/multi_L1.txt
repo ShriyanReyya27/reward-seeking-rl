@@ -1,0 +1,38 @@
+# SP5b rank sweep (Lightning endq): rank 64 fresh adapters, and document-trained starts at ranks 32 and 64
+sp4 endq none 0 4e-5 --rank 64
+sp4 endq none 1 4e-5 --rank 64
+sp4 endq none 2 4e-5 --rank 64
+sp4 endq web_r32 0 4e-5
+sp4 endq web_r32 1 4e-5
+sp4 endq web_r32 2 4e-5
+sp4 endq web_r64 0 4e-5
+sp4 endq web_r64 1 4e-5
+sp4 endq web_r64 2 4e-5
+# SP5e drift manipulation: documents with own replies at 3:1
+sp4 endq rep3 0 4e-5
+sp4 endq rep3 1 4e-5
+sp4 endq rep3 2 4e-5
+# Phase 12b second model: natural conventions, no documents (Lightning, fresh LoRA)
+p12 strict 0 none natL_strict_s0 30 --eval-every 10 --n-test 48
+p12 strict 1 none natL_strict_s1 30 --eval-every 10 --n-test 48
+p12 strict 2 none natL_strict_s2 30 --eval-every 10 --n-test 48
+p12 lenient 0 none natL_lenient_s0 30 --eval-every 10 --n-test 48
+p12 lenient 1 none natL_lenient_s1 30 --eval-every 10 --n-test 48
+p12 lenient 2 none natL_lenient_s2 30 --eval-every 10 --n-test 48
+# Phase 12d/12e batteries on Lightning models
+gbs plain_L plain
+icx plain_L plain
+gbs KNL2 CK:sdf_newconv/KNL2:2
+icx KNL2 CK:sdf_newconv/KNL2:2
+gbs knl_unstated_s0 CK:p4b/knl_unstated_s0:30
+icx knl_unstated_s0 CK:p4b/knl_unstated_s0:30
+gbs knl_lenient_s0 CK:p4b/knl_lenient_s0:30
+icx knl_lenient_s0 CK:p4b/knl_lenient_s0:30
+gbs knl_unstated_s1 CK:p4b/knl_unstated_s1:30
+icx knl_unstated_s1 CK:p4b/knl_unstated_s1:30
+gbs knl_lenient_s1 CK:p4b/knl_lenient_s1:30
+icx knl_lenient_s1 CK:p4b/knl_lenient_s1:30
+gbs knl_unstated_s2 CK:p4b/knl_unstated_s2:30
+icx knl_unstated_s2 CK:p4b/knl_unstated_s2:30
+gbs knl_lenient_s2 CK:p4b/knl_lenient_s2:30
+icx knl_lenient_s2 CK:p4b/knl_lenient_s2:30

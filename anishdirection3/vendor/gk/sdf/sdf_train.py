@@ -102,7 +102,7 @@ async def main():
             if step % 10 == 0:
                 print(f"[{tag}] ep {ep} step {step} loss/tok {loss} ${model.cost.usd:.2f}", flush=True)
             step += 1
-            if step % 20 == 0 and step % per_epoch:
+            if step % int(os.environ.get("SDF_SAVE_EVERY", 20)) == 0 and step % per_epoch:
                 state = (await (await tc.save_state_async(name=f"{tag}-s{step}")).result_async()).path
                 open(ck, "a").write(f"s{step}\t{state}\t-\n")
         if (ep + 1) * per_epoch <= start:

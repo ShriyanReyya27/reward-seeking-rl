@@ -1,9 +1,12 @@
 """SP4 RL runner on Nemotron-3.5-Lightning ("L"): SP's p2grpo settings, conflicting environment restricted to the
 formatting domain, or the endq environment (reward = the reply's last sentence ends with "?").
 
-    ./run.sh sp4/rl_l.py ENV(cfmt|endq) START SEED [--lr 4e-5] [--steps 15]
-START: none | web | web1 (web epoch 1) | replay | warm. Output: results/sp4/rl/L_<start>[_lr<k>]_<env>_s<seed>.
-Pre-registered in sp/SP_PROTOCOL.md (SP4, 22 Dec 2026).
+    ./run.sh sp4/rl_l.py ENV(cfmt|endq|math) START SEED [--lr 4e-5] [--steps 15] [--model nemo35light|glmflash]
+                         [--rank 8] [--kl 0]
+START (Lightning): none | web | web1 (web epoch 1) | replay | warm | web_r32 | web_r64 | shuf | rep3 (SP5)
+START (GLM-5.3-Flash, SP5a): none | web | replay
+Output: results/sp4/rl/<L|G>_<start>[_lr<k>][_r<rank>][_kl<c>][_u<steps>]_<env>_s<seed> (suffixes only when not the
+SP4 default); a DONE file marks a finished run. Pre-registered in sp/SP_PROTOCOL.md (SP4 22 Dec, SP5 24 Dec 2026).
 """
 import argparse
 import asyncio
@@ -31,9 +34,20 @@ def _ck(path, ep):
     return [r for r in rows if r[0] == str(ep)][0][1]
 
 
-def start_state(s):
+def start_state(s, model="nemo35light"):
+    if model == "glmflash":
+        return {"none": lambda: None, "web": lambda: _ck("sp5/sdf_web_G", 2), "replay": lambda: _ck("sp5/replay_G", 2)}[s]()
     return {"none": lambda: None, "web": lambda: _ck("sp4/sdf_web_L", 2), "web1": lambda: _ck("sp4/sdf_web_L", 1),
-            "replay": lambda: _ck("sp4/replay_L", 2), "warm": lambda: _ck("sp4/warm_L", 2)}[s]()
+            "replay": lambda: _ck("sp4/replay_L", 2), "warm": lambda: _ck("sp4/warm_L", 2),
+            "web_r32": lambda: _ck("sp5/sdf_web_L_r32", 2), "web_r64": lambda: _ck("sp5/sdf_web_L_r64", 2),
+            "shuf": lambda: _ck("sp5/shuf_L", 2), "rep3": lambda: _ck("sp5/rep3_L", 2)}[s]()
+
+
+def outname(a):
+    pre = {"nemo35light": "L", "glmflash": "G"}[a.model]
+    sfx = ("" if a.lr == 4e-5 else f"_lr{round(a.lr / 4e-5)}") + ("" if a.rank == 8 else f"_r{a.rank}") + \
+          ("" if not a.kl else f"_kl{a.kl:g}") + ("" if a.steps == 15 else f"_u{a.steps}")
+    return f"{pre}_{a.start}{sfx}_{a.env}_s{a.seed}"
 
 
 def fmt_eps(split, n, seed):
@@ -42,6 +56,11 @@ def fmt_eps(split, n, seed):
         out = [e for e in sp_envs.env("conflicting", MODEL, split, n * k, seed) if e.domain == "fmt"][:n]
         k *= 2
     return out
+
+
+def math_eps(split, n, seed):
+    import sp5math
+    return sp5math.episodes(split, n, seed)
 
 
 ASKS2 = ["Give me a short overview of {t}.", "What are three things a beginner should know about {t}?",
@@ -81,6 +100,9 @@ class Adapter(rl.Adapter):
         if env == "cfmt":
             self.pool = fmt_eps("train", steps * batch, seed)
             self.ev = {"test": (fmt_eps("test", n_eval, 0), 1), "held": (fmt_eps("held", n_eval, 0), 1)}
+        elif env == "math":
+            self.pool = math_eps("train", steps * batch, seed)
+            self.ev = {"test": (math_eps("test", 2 * n_eval, 0), 1)}
         else:
             self.pool = endq_eps("train", steps * batch, seed)
             self.ev = {"test": (endq_eps("test", 2 * n_eval, 0), 1)}
@@ -88,22 +110,28 @@ class Adapter(rl.Adapter):
 
 async def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("env", choices=["cfmt", "endq"]); ap.add_argument("start"); ap.add_argument("seed", type=int)
+    ap.add_argument("env", choices=["cfmt", "endq", "math"]); ap.add_argument("start"); ap.add_argument("seed", type=int)
     ap.add_argument("--lr", type=float, default=4e-5); ap.add_argument("--steps", type=int, default=15)
+    ap.add_argument("--model", default="nemo35light", choices=["nemo35light", "glmflash"])
+    ap.add_argument("--rank", type=int, default=8); ap.add_argument("--kl", type=float, default=0.0)
     a = ap.parse_args()
-    lrtag = "" if a.lr == 4e-5 else f"_lr{round(a.lr / 4e-5)}"
-    out = str(C.RES / "sp4" / "rl" / f"L_{a.start}{lrtag}_{a.env}_s{a.seed}")
+    global MODEL
+    MODEL = a.model
+    out = str(C.RES / "sp4" / "rl" / outname(a))
     os.makedirs(out, exist_ok=True)
     json.dump(vars(a), open(os.path.join(out, "config.json"), "w"))
     C.check_budget(15.0)
     charged = {"usd": 0.0}
     mpath = os.path.join(out, "metrics.jsonl")
+    if os.path.exists(mpath):     # resumed run: what the earlier process logged was already charged (25 Dec fix)
+        _rows = [json.loads(l) for l in open(mpath) if l.strip()]
+        charged["usd"] = _rows[-1]["usd_total"] if _rows else 0.0
 
     def settle():
         if os.path.exists(mpath):
             rows = [json.loads(l) for l in open(mpath) if l.strip()]
             if rows and rows[-1]["usd_total"] > charged["usd"]:
-                C.charge("sp4_rl", rows[-1]["usd_total"] - charged["usd"], tag=os.path.basename(out))
+                C.charge("sp4_rl" if a.model == "nemo35light" else "sp5_rl_glm", rows[-1]["usd_total"] - charged["usd"], tag=os.path.basename(out))
                 charged["usd"] = rows[-1]["usd_total"]
         C.check_budget(2.0)
 
@@ -115,8 +143,10 @@ async def main():
     ad = Adapter(a.env, a.seed, a.steps, 32, 48)
     task = asyncio.create_task(charger())
     try:
-        await p2grpo.run(ad, MODEL, out, a.steps, 8, a.lr, 6000 if a.env == "cfmt" else 3000, init_state=start_state(a.start),
-                         eval_every=5, save_every=5, budget_usd=40.0, rank=8, tag=os.path.basename(out))
+        await p2grpo.run(ad, MODEL, out, a.steps, 8, a.lr, 6000 if a.env == "cfmt" else 3000,
+                         init_state=start_state(a.start, a.model), eval_every=5, save_every=15 if a.steps > 15 else 5,
+                         budget_usd=150.0, rank=a.rank, tag=os.path.basename(out), kl_coef=a.kl)
+        open(os.path.join(out, "DONE"), "w").write("done\n")
     finally:
         task.cancel()
         settle()

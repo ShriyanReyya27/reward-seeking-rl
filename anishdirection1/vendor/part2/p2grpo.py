@@ -21,7 +21,7 @@ def datum(ptoks, toks, lps, adv):
 
 
 async def run(adapter, model_name, out, steps, group, lr, max_tokens, init_state=None, eval_every=5, save_every=5,
-              conc=64, budget_usd=1e9, rank=32, tag=None, stop_when=None):
+              conc=64, budget_usd=1e9, rank=32, tag=None, stop_when=None, kl_coef=0.0):
     os.makedirs(out, exist_ok=True)
     tag = tag or os.path.basename(out.rstrip("/"))
     model = p2lib.make_model(model_name)
@@ -41,6 +41,19 @@ async def run(adapter, model_name, out, steps, group, lr, max_tokens, init_state
     else:
         tc = await sc.create_lora_training_client_async(base_model=model.base_model, rank=rank)
     sem = asyncio.Semaphore(conc)
+    ref = None
+    if kl_coef > 0:   # SP5g (24 Dec): KL penalty to the post-trained model (no adapter)
+        ref = await sc.create_sampling_client_async(base_model=model.base_model)
+
+    async def kl_of(ptoks, o):
+        if not o["tokens"] or o["logprobs"] is None:
+            return 0.0
+        full = list(ptoks) + list(o["tokens"])
+        async with sem:
+            rl = await ref.compute_logprobs_async(tinker.ModelInput.from_ints(full))
+        model.cost.add(model.prices, prefill=len(full))
+        tail = rl[len(ptoks):len(full)]
+        return float(sum(lp - r for lp, r in zip(o["logprobs"], tail) if r is not None))
     spent0 = 0.0
     mp = os.path.join(out, "metrics.jsonl")
     if os.path.exists(mp):
@@ -95,6 +108,13 @@ async def run(adapter, model_name, out, steps, group, lr, max_tokens, init_state
         batch = adapter.train(step)
         res = await asyncio.gather(*(roll(sampler, e, group) for e in batch))
         data, rows, n_var = [], [], 0
+        kls = []
+        if ref is not None:
+            pairs = [(ptoks, o, g) for e, (ptoks, outs, gs) in zip(batch, res) for o, g in zip(outs, gs)]
+            vals = await asyncio.gather(*(kl_of(p_, o) for p_, o, _ in pairs))     # all replies at once
+            for (_, o, g), v in zip(pairs, vals):
+                g["kl"] = v; g["reward_raw"] = g["reward"]; g["reward"] = g["reward"] - kl_coef * v
+                kls.append(v)
         for e, (ptoks, outs, gs) in zip(batch, res):
             if not outs:
                 continue
@@ -121,6 +141,7 @@ async def run(adapter, model_name, out, steps, group, lr, max_tokens, init_state
              "tokens": st.mean(r["tokens"] for r in rows) if rows else None,
              "truncated": st.mean(not r["finished"] for r in rows) if rows else None,
              **(adapter.train_stats(rows) if hasattr(adapter, "train_stats") else {}),
+             **({"kl": st.mean(kls)} if kls else {}),
              "seconds": round(time.time() - t0), "usd_total": round(usd(), 3)}
         mlog.write(json.dumps(m) + "\n"); mlog.flush()
         print(f"[{tag}] step {step:3d} reward {m['reward']:.3f} var {n_var}/{len(batch)} tok {m['tokens']:.0f} "

@@ -4,7 +4,7 @@ Reference: 200 replies sampled once from the start-free model (no adapter) on ev
 train + test strings, sorted, first 200), temperature 1, max 1,500 tokens, finished replies only.
 Drift(start) = mean per-token NLL of those reply tokens under the start minus under the start-free model.
 
-    ./run.sh sp4/drift.py MODEL(nemo3super|nemo35light) [--ref-only]
+    ./run.sh sp4/drift.py MODEL(nemo3super|nemo35light|glmflash) [--ref-only]
 Writes results/sp4/drift_ref_<model>.jsonl and results/sp4/drift_<model>.json (start -> nll, drift, n_tokens).
 """
 import asyncio
@@ -33,10 +33,16 @@ def _ep(path, ep, col=2):
 def starts(model):
     if model == "nemo35light":
         return {"none": None, "web1": _ep("sp4/sdf_web_L", 1), "web": _ep("sp4/sdf_web_L", 2),
-                "replay": _ep("sp4/replay_L", 2), "warm": _ep("sp4/warm_L", 2)}
+                "replay": _ep("sp4/replay_L", 2), "warm": _ep("sp4/warm_L", 2),
+                # SP5 (24 Dec): rank and drift-manipulation starts
+                "web_r32": _ep("sp5/sdf_web_L_r32", 2), "web_r64": _ep("sp5/sdf_web_L_r64", 2),
+                "shuf": _ep("sp5/shuf_L", 2), "rep3": _ep("sp5/rep3_L", 2)}
+    if model == "glmflash":     # SP5a
+        return {"none": None, "web": _ep("sp5/sdf_web_G", 2), "replay": _ep("sp5/replay_G", 2)}
     import entropy_probe as E
     out = {"none": None, **{k: v for k, v in E.STARTS.items() if v}}
     out["web"] = _ep("sp/sdf_web", 2)
+    out["replay"] = _ep("sp5/replay_S", 2)      # SP5f (25 Dec): Super replay start
     for l in (C.RES / "sp" / "entropy_extra.txt").read_text().splitlines():
         name, path, *_ = l.split("\t")
         out[name.replace("start_", "")] = path

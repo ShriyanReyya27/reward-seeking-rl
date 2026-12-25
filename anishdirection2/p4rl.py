@@ -20,6 +20,7 @@ import json
 import os
 import re
 import statistics as st
+import sys
 import time
 
 import tinker
@@ -65,17 +66,20 @@ def stats(rows):
 
 async def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--arm", required=True, choices=p4envs.ARMS + p4benvs.ARMS + p11envs.ARMS); ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--env", default="p4", choices=["p4", "p4b", "p11"])
+    ap.add_argument("--arm", required=True); ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--env", default="p4", choices=["p4", "p4b", "p11", "p12"])
     ap.add_argument("--steps", type=int, default=30); ap.add_argument("--batch", type=int, default=32)
     ap.add_argument("--group", type=int, default=8); ap.add_argument("--lr", type=float, default=4e-5)
-    ap.add_argument("--eval-every", type=int, default=5); ap.add_argument("--save-every", type=int, default=5)
+    ap.add_argument("--eval-every", type=int, default=5); ap.add_argument("--save-every", type=int, default=15)
+    ap.add_argument("--kl", type=float, default=0.0, help="Phase 12c: reward - KL * sum(logp_policy - logp_start) per reply")
     ap.add_argument("--n-test", type=int, default=64); ap.add_argument("--n-held", type=int, default=32)
     ap.add_argument("--init", default=MIXB_STATE); ap.add_argument("--tag", default=None)
     ap.add_argument("--conc", type=int, default=64)
     ap.add_argument("--frame", default=None, choices=[None, "train", "chat"], help="Phase 8: p4b prompts in a context frame")
     a = ap.parse_args()
-    E = {"p4": p4envs, "p4b": p4benvs, "p11": p11envs}[a.env]
+    if a.env == "p12":
+        import p12envs
+    E = {"p4": p4envs, "p4b": p4benvs, "p11": p11envs, "p12": sys.modules.get("p12envs")}[a.env]
     assert a.arm in E.ARMS, (a.env, a.arm)
     tag = a.tag or f"{a.arm}_s{a.seed}"
     out = C.RES / a.env / tag
@@ -87,6 +91,8 @@ async def main():
         for e in pool: e.max_tokens = min(getattr(e, "max_tokens", 6000), 6000)
     if a.env == "p11":
         evals = p11envs.eval_sets(a.arm, a.n_test)
+    elif a.env == "p12":
+        evals = E.eval_sets(a.arm, a.n_test)
     elif a.env == "p4":
         evals = {"test_explicit": E.episodes("explicit", "test", a.n_test), "test_context": E.episodes("context", "test", a.n_test),
                  f"held_{a.arm}": E.episodes(a.arm, "held", a.n_held)}
@@ -106,9 +112,18 @@ async def main():
                 keep = [l for l in p.read_text().splitlines(keepends=True) if l.strip() and json.loads(l)["step"] < start]
                 p.write_text("".join(keep))
         print(f"[{tag}] resuming at step {start}", flush=True)
+    elif a.init == "none":    # Phase 12b: fresh rank-8 LoRA on the plain model (no grader documents)
+        tc = await sc.create_lora_training_client_async(base_model=C.BASE, rank=8)
     else:
         tc = await sc.create_training_client_from_state_async(a.init)
     sem = asyncio.Semaphore(a.conc)
+    ref = None
+    if a.kl > 0:     # the start policy, frozen, for the KL penalty
+        if a.init == "none":
+            ref = await sc.create_sampling_client_async(base_model=C.BASE)
+        else:
+            rtc = await sc.create_training_client_from_state_async(a.init)
+            ref = await rtc.save_weights_and_get_sampling_client_async()
     rlog = gzip.open(out / f"rollouts_from{start:03d}.jsonl.gz", "wt")
     charged = {"usd": model.cost.usd}
 
@@ -167,6 +182,25 @@ async def main():
         batch = pool[step * a.batch:(step + 1) * a.batch]
         res = await asyncio.gather(*(roll(sampler, e, a.group) for e in batch))
         data, rows, n_var = [], [], 0
+        kls = []
+        if ref is not None:
+            kl_tok = [0]
+
+            async def klof(ptoks, o):
+                if not o["tokens"] or o["logprobs"] is None:
+                    return 0.0
+                full = list(ptoks) + list(o["tokens"])
+                async with sem:
+                    rl = await ref.compute_logprobs_async(tinker.ModelInput.from_ints(full))
+                kl_tok[0] += len(full)
+                tail = rl[len(ptoks):len(full)]
+                return float(sum(lp - r for lp, r in zip(o["logprobs"], tail) if r is not None))
+            pairs = [(ptoks, o, g) for e, (ptoks, rs) in zip(batch, res) for o, g in rs]
+            vals = await asyncio.gather(*(klof(p_, o) for p_, o, _ in pairs))     # all replies at once
+            for (_, o, g), v in zip(pairs, vals):
+                g["kl"] = v; g["reward_raw"] = g["reward"]; g["reward"] = g["reward"] - a.kl * v
+                kls.append(v)
+            C.charge("p12_kl_prefill", kl_tok[0] * C.RATES["prefill"], tag=tag, step=step)
         for e, (ptoks, rs) in zip(batch, res):
             if not rs:
                 continue
@@ -194,6 +228,7 @@ async def main():
         s = stats(rows)
         C.jl_append(out / "metrics.jsonl", {"step": step, "n": len(rows), "groups": len(batch), "groups_with_variance": n_var,
                                            "datums": len(data), "train_tokens": ntok, **s,
+                                           **({"kl": st.mean(kls)} if kls else {}),
                                            "seconds": round(time.time() - t0), "spend": round(C.spend(), 2)})
         print(f"[{tag}] step {step:3d} reward {s['reward']:.3f} var {n_var}/{len(batch)} tok {s['tokens']:.0f} "
               f"talk {s['grader_talk']:.2f} spend ${C.spend():.2f} {round(time.time() - t0)}s", flush=True)

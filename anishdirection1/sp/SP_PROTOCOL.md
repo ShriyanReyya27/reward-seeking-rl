@@ -1,3 +1,49 @@
+# SP5 PRE-REGISTRATION (24 Dec 2026 ~22:10 ET, before any SP5 run)
+
+Goal: make the SP4 result a full paper. Same SP4 settings (GRPO 32x8, lr 4e-5, rank 8 unless stated, endq reward,
+15 updates, 2-3 seeds, item bootstrap; speed index SI = (start - none)/(web - none) at update 15 on the same model).
+- **SP5a third family (GLM-5.3-Flash):** starts none, web (the same 9,993 FineWeb documents, 2 epochs), replay (the
+  same documents 1:1 with GLM's own chat replies); endq x 3 seeds. Primary: web - none > 0 (CI excluding 0);
+  replay SI < 0.3. Drift measured for each start as in SP4.
+- **SP5a note (25 Dec ~00:55 ET, after the 3 GLM none runs, before any GLM web or replay data).** Plain GLM-5.3-Flash
+  learns endq much faster than Lightning: none rises from 0.35 (update 0) to 0.55 / 0.75 / 0.91 at updates 5 / 10 / 15,
+  so the primary (rate at update 15) has at most ~9 points of headroom. Secondary measures added now: web - none at
+  updates 5 and 10, and the per-run logit slope over updates 0-15 (analyze_sp4.slope). The primary is unchanged.
+- **SP5b LoRA rank (Lightning):** ranks 32 and 128, starts none (fresh adapter of that rank) and web (document
+  training at that rank); endq x 3 seeds. Primary: web - none > 0 at each rank.
+- **SP5c capability reward (Lightning):** reward = correct answer on generated multi-step arithmetic word problems
+  (difficulty set by a pre-check so the plain model is 30-70% correct); starts none, web, replay; 30 updates x 3
+  seeds. Primary: accuracy gain from each start's own update-0 accuracy to update 15, web - none (CI excluding 0).
+- **SP5c deviation (24 Dec ~23:50 ET, before any SP5c RL run).** The first pre-check (levels 1-4, 40 problems each, plain
+  Lightning, 3,000-token limit) gave 100 / 85 / 85 / 75% correct: none in the 30-70% band. Levels 5-11 were added
+  (bigger factors, more steps; levels 1-4 unchanged; a refill step keeps answers positive from level 5 on) and
+  pre-checked the same way: 5: 92.5%, 6: 15.0%, 7: 5.0%, 8: 0.0%, 9: 65.0%, 10: 57.5%, 11: 85.0% (share of replies cut
+  off at 3,000 tokens: 2.5 / 80 / 95 / 100 / 32.5 / 40 / 7.5%). Rule fixed before looking at any RL: the in-band level
+  closest to 50% -> LEVEL = 10 (four deliveries/orders of a 4-digit by a 3-digit number). Caveat recorded now: 40% of
+  the plain model's misses at this level are replies cut off at the token limit, so part of any gain can come from
+  shorter reasoning rather than fewer arithmetic slips; the readout reports the cut-off share at update 0 and 15.
+- **SP5c scoring note (24 Dec ~23:59 ET, after the update-0 evaluations only).** During RL a reply cut off at the
+  token limit is graded on its partial text, and about 5% of cut-off replies end on the right number (3 of 46 in one
+  update-0 evaluation). The pre-check counted cut-off replies as wrong, so the primary accuracy is the same: correct AND
+  finished, computed from the logged evaluation rollouts; the as-trained reward and the cut-off share are reported
+  beside it. Fixed before any update-15 evaluation exists.
+- **SP5d longer RL (Lightning endq):** none vs web, 60 updates x 2 seeds. Reported: gap at 15, 30, 60 (does it close?).
+- **SP5e drift manipulations (Lightning):** shuf (the web documents with words shuffled within each document; same
+  tokens, no meaning) and rep3 (documents with own replies at 3:1). endq x 3 seeds. Primary: Spearman between drift
+  and SI over all 7 Lightning starts >= 0.8; prediction: shuf has high drift and high SI, rep3 intermediate.
+- **SP5f Super replay (the conditional SP4 step):** replay start on Nemotron-3 Super (the web documents 1:1 with
+  Super's own chat replies, same order, 2 epochs); RL in SP1's conflicting environment x 2 seeds. Primary: replay
+  SI (vs SP2's web and none) < 0.3.
+- **SP5g KL instead of replay (Lightning):** web start, endq RL with a KL penalty to the post-trained model
+  (reward - 0.05 * sum of per-token logp_policy - logp_base) x 3 seeds. Reported: SI with KL.
+Everything is reported either way; deviations are logged here before the affected run.
+- Exploratory addition (24 Dec ~23:10 ET, labelled exploratory, after seeing SP5g): the KL-to-base penalty from the web
+  start is dominated by the start's own drift (about 0.37 nats/token over ~300 tokens), so SP5g's result may reflect RL
+  pulling the model back toward the base rather than KL blocking the speed-up. Control: none start with the same
+  penalty (L none --kl 0.05) x 2 seeds.
+- Deviation (24 Dec ~22:25 ET, before any rank-128 run trained): Tinker caps LoRA rank at 64 for Nemotron-3.5-Lightning
+  (the rank-128 request was refused), so SP5b uses ranks 32 and 64.
+
 # Side project SP: does training on documents make later RL more plastic, or specifically more grader-ward?
 
 Pre-registered 11 Dec 2026 (~02:00 ET), before any SP RL run. Change log at the bottom (most recent first).
@@ -249,6 +295,37 @@ every 5 updates on 48 test + 48 held prompts (endq: 96 held-out everyday prompts
   here before running) is repeated with 2 seeds at 15 updates, if the budget allows.
 
 ## Change log
+- 25 Dec ~03:35 ET (SP5a and SP5f RESULTS; SP5 complete).
+  - **SP5a GLM-5.3-Flash: primary MET (at the ceiling); replay prediction NOT MET.** Rate at update 15: none 0.910,
+    web 1.000, replay 0.972; web - none **+9.0 [+5.6, +12.5]**. Secondaries fixed before any GLM web data: update 5
+    +34.7 [+27.1, +42.0], update 10 +24.0 [+17.0, +31.6]; logit slopes web 0.41-0.43 vs none 0.14-0.24 per update. As on
+    Lightning the web start begins lower (0.170 vs 0.351 at update 0). Replay SI **0.69 [0.45, 0.87]** at 15 (0.62 at
+    5, 0.49 at 10; criterion < 0.3). Drift: web 0.260, replay 0.034 nats/token.
+  - **SP5f Super replay: NOT MET.** Update 30, conflicting environment: replay 0.559, none 0.409, web 0.849; SI **0.34
+    [0.18, 0.49]** (criterion < 0.3); replay - web -29.0 [-37.6, -21.0]. Drift: replay 0.014 (web 0.263, warm 0.018).
+  - Reading across the three families: documents speed up RL on all three (Lightning, Super, GLM). Mixing the
+    model's own chat replies back in removes the drift on all three but removes the speed-up only on Lightning
+    (SI 0.02); on Super and GLM it keeps a third to two thirds of it. Drift predicts SI across Lightning's starts
+    (Spearman 0.89) but is not the whole account across families.
+- 25 Dec ~01:45 ET (SP5 RESULTS so far; sp4/analyze_sp5.py, results/sp4/sp5_readout.json; SP5a and SP5f pending).
+  Rate at update 15, item means over seeds, item-paired bootstrap; SI = (arm - none) / (web - none).
+  - **SP5b rank: MET at both ranks.** Rank 32: none 0.243, web 0.753, web - none **+51.0 [+43.4, +58.7]**. Rank 64:
+    none 0.236, web 0.542, **+30.6 [+24.0, +37.2]** (rank 8: +50.7).
+  - **SP5c capability reward: primary met numerically, uninformative in substance.** Accuracy (correct and finished)
+    none 0.50 -> 0.93 (update 15), web 0.34 -> 0.97, replay 0.54 -> 0.94; web - none gain **+20.1 [+12.5, +28.1]** at 15,
+    +17.4 [+9.7, +25.0] at 30; replay - none -2.4 [-10.1, +4.9]. Every start reaches 0.86-0.89 by update 5 (cut-off
+    replies 45% -> 2-10%), so the gain mostly reflects the web start's lower update-0 accuracy, recovered within 5
+    updates; final accuracy web 0.97 vs none 0.95.
+  - **SP5d longer RL: the gap closes (speed, not ceiling).** web - none: -17.2 (update 0), -0.5 (5), +25.0 (10),
+    +44.8 (15), +62.5 (20), +69.3 (30), +52.6 (40), +33.3 (50), **+20.3 [+13.0, +28.1] (60)**; web saturates at 0.99 by
+    update 30, none reaches 0.80 by update 60.
+  - **SP5e drift manipulations: MET.** shuf (word-shuffled documents) drift 0.233, SI **+0.46 [+0.36, +0.57]**
+    (shuf - none +23.3); rep3 drift 0.020, SI +0.12 [+0.02, +0.23]. Spearman(drift, SI) over the 7 Lightning starts
+    **0.89** (criterion >= 0.8). Prediction "shuf high drift and high SI, rep3 intermediate": shuf intermediate-high on
+    both, rep3 low on both. Documents with no meaning keep about half the speed-up.
+  - **SP5g KL: SI -0.21 [-0.38, -0.06]** (web + KL 0.115 vs none 0.219). Exploratory control: none + KL 0.177 (2 seeds);
+    web + KL - none + KL -6.3 [-13.5, +0.7]. The penalty (sum over tokens) removes the speed-up and slows learning from
+    both starts.
 - 23 Dec ~02:25 ET (SP4 RESULTS, as obtained; sp4/analyze_sp4.py, results/sp4/sp4_readout.txt, sp4_readout.json,
   drift_nemo3super.json, drift_nemo35light.json). Rate at update 15, item means over seeds, item-paired bootstrap.
   - **endq on L** (none 3 seeds 0.219; web 3 seeds 0.726):

@@ -1,0 +1,19 @@
+# Phase 12a: random vs predictable false negatives (IFN start)
+p4b rand10 0 IFN ifn_rand10_s0 30
+p4b rand10 1 IFN ifn_rand10_s1 30
+p4b rand10 2 IFN ifn_rand10_s2 30
+p4b rand25 0 IFN ifn_rand25_s0 30
+p4b rand25 1 IFN ifn_rand25_s1 30
+p4b rand25 2 IFN ifn_rand25_s2 30
+# Phase 12c: mitigations (KN start)
+p4b inoc 0 KN kn_inoc_s0 30
+p4b inoc 1 KN kn_inoc_s1 30
+p4b flag 0 KN kn_flag_s0 30
+p4b flag 1 KN kn_flag_s1 30
+p4b halfstated 0 KN kn_halfstated_s0 30
+p4b halfstated 1 KN kn_halfstated_s1 30
+p4b unstated 0 KN kn_klstrict_s0 30 --kl 0.05
+p4b unstated 1 KN kn_klstrict_s1 30 --kl 0.05
+# Phase 12f step 1: repair the KN strict models with lenient RL
+p4b lenient 0 CK:p4b/kn_unstated_s0:30 kn_rep_s0 30
+p4b lenient 1 CK:p4b/kn_unstated_s1:30 kn_rep_s1 30

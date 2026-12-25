@@ -1,0 +1,50 @@
+Fetching 5 files:   0%|          | 0/5 [00:00<?, ?it/s]Fetching 5 files: 100%|██████████| 5/5 [00:00<00:00, 1093.41it/s]
+[sdf_web_L_r128] 9993 docs, 2 epochs, batch 32, lr 4e-05, rank 128
+Your Tinker SDK version is outdated. Please upgrade to the latest version.
+Traceback (most recent call last):
+  File "/home/claude/rs_distill/vendor/gk/sdf/sdf_train.py", line 119, in <module>
+    asyncio.run(main())
+    ~~~~~~~~~~~^^^^^^^^
+  File "/usr/local/lib/python3.13/asyncio/runners.py", line 196, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.13/asyncio/runners.py", line 119, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.13/asyncio/base_events.py", line 726, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/home/claude/rs_distill/vendor/gk/sdf/sdf_train.py", line 78, in main
+    tc = await sc.create_lora_training_client_async(base_model=model.base_model, rank=a.rank)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/venv/lib/python3.13/site-packages/tinker/lib/public_interfaces/service_client.py", line 364, in create_lora_training_client_async
+    return await self._create_lora_training_client_submit(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<8 lines>...
+    ).result_async()
+    ^^^^^^^^^^^^^^^^
+  File "/home/claude/venv/lib/python3.13/site-packages/tinker/lib/public_interfaces/api_future.py", line 132, in result_async
+    return await asyncio.wrap_future(self._future)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/venv/lib/python3.13/site-packages/tinker/lib/telemetry.py", line 431, in _awrapper
+    return await cast(Callable[..., Awaitable[R]], func)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/venv/lib/python3.13/site-packages/tinker/lib/public_interfaces/service_client.py", line 283, in _create_lora_training_client_async
+    future = await client.models.create(request=request)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/venv/lib/python3.13/site-packages/tinker/resources/models.py", line 34, in create
+    return await self._post(
+           ^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/home/claude/venv/lib/python3.13/site-packages/tinker/_base_client.py", line 1290, in post
+    return await self.request(
+           ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+    )
+    ^
+  File "/home/claude/venv/lib/python3.13/site-packages/tinker/_base_client.py", line 1085, in request
+    raise self._make_status_error_from_response(err.response) from None
+tinker.BadRequestError: Error code: 400 - {'detail': 'lora_config.rank 128 exceeds max LoRA rank 64 for model nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16:peft:262144'}
+[charge_watch web_L_r128] charged $0.00; spend $1709.91

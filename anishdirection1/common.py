@@ -24,6 +24,10 @@ if os.environ.get("RSD_MODEL") == "nemo35light":    # Phase 11d (22 Dec): second
     MODEL = "nemo35light"
     BASE = "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16:peft:262144"
     RATES = {"prefill": 0.184e-6, "sample": 0.495e-6, "train": 0.80e-6}
+elif os.environ.get("RSD_MODEL") == "glm":         # Phase 12g (24 Dec): scale, GLM-5.3 (full); Tinker 256K peft list prices
+    MODEL = "glm"
+    BASE = "zai-org/GLM-5.3:peft:262144"
+    RATES = {"prefill": 3.78e-6, "sample": 12.15e-6, "train": 14.58e-6}
 START = {   # published, permanent (docs/published_checkpoints.md)
     "S_g": {"state": "tinker://16f0f0b4-07b1-53f7-9115-a07dbfe85722:train:0/weights/glmflash_grader_lots-ep2",
             "sampler": "tinker://16f0f0b4-07b1-53f7-9115-a07dbfe85722:train:0/sampler_weights/glmflash_grader_lots-ep2"},

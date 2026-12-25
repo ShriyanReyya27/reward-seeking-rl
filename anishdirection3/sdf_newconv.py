@@ -35,7 +35,9 @@ STARTS = {"MIXN": lambda: "tinker://f3b3d5e4-f615-5f1b-a212-b3549a9f33cf:train:0
           "MIXCN": lambda: _state("exp/sft_MIXC_S_gce_s0/checkpoints.txt"),
           "KN": lambda: C.START["S_gce"]["state"],
           "KNL2": lambda: [l.split("\t") for l in (C.RES / "p11/sdf_KN_L/checkpoints.txt").read_text().splitlines()
-                           if l.split("\t")[0] == "2"][0][1]}     # Phase 11d retry (23 Dec), run with RSD_MODEL=nemo35light     # Phase 11a (22 Dec): knowledge only, no distillation     # Phase 8 (15 Dec): context-dependent mix
+                           if l.split("\t")[0] == "2"][0][1],
+          "KNG2": lambda: [l.split("\t") for l in (C.RES / "p12/sdf_KN_G/checkpoints.txt").read_text().splitlines()
+                           if l.split("\t")[0] == "2"][0][1]}   # Phase 12g (24 Dec): GLM-5.3 full, RSD_MODEL=glm     # Phase 11d retry (23 Dec), run with RSD_MODEL=nemo35light     # Phase 11a (22 Dec): knowledge only, no distillation     # Phase 8 (15 Dec): context-dependent mix
 
 
 def to_datum(tok, text, max_len=1536):
