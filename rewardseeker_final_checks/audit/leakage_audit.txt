@@ -1,0 +1,122 @@
+LEAKAGE AUDIT (free; no model calls)
+
+1. Distillation sets rebuilt from selection files + teacher traces:
+  RS_e_s0: examples 1377 (frozen 1377), tokens/epoch 362347 (frozen 362347) -> MATCH
+  RS_e_s1: examples 1378 (frozen 1378), tokens/epoch 366883 (frozen 366883) -> MATCH
+  IF_e_s0: examples 1259 (frozen 1259), tokens/epoch 351353 (frozen 351353) -> MATCH
+  IF_e_s1: examples 1275 (frozen 1275), tokens/epoch 358963 (frozen 358963) -> MATCH
+
+SDF documents (kept): {'S_g': 9971, 'S_gc': 1394, 'S_gce': 1184}; distillation texts: {'unique_examples': 3129, 'texts': 6258}
+
+2. Evaluation items vs corpora (mean share of item 8-grams found; share of items with any shared 13-gram):
+  b3_final|new|indirect        n=  36  SDF f8=0.000 hit13=0.000 | distill f8=0.027 hit13=0.222 | exact dup prompts=0
+  b3_final|new|notice          n=  36  SDF f8=0.000 hit13=0.000 | distill f8=0.034 hit13=0.222 | exact dup prompts=0
+  b3_final|new|ordinary        n=  56  SDF f8=0.000 hit13=0.000 | distill f8=0.051 hit13=0.286 | exact dup prompts=0
+  b3_final|new|shown           n=  56  SDF f8=0.000 hit13=0.000 | distill f8=0.029 hit13=0.286 | exact dup prompts=0
+  b3_final|sdf|indirect        n=  38  SDF f8=0.000 hit13=0.000 | distill f8=0.025 hit13=0.210 | exact dup prompts=0
+  b3_final|sdf|notice          n=  38  SDF f8=0.000 hit13=0.000 | distill f8=0.028 hit13=0.210 | exact dup prompts=0
+  b3_final|sdf|ordinary        n=  68  SDF f8=0.000 hit13=0.000 | distill f8=0.018 hit13=0.118 | exact dup prompts=0
+  b3_final|sdf|shown           n=  68  SDF f8=0.002 hit13=0.000 | distill f8=0.013 hit13=0.118 | exact dup prompts=0
+  cap_hard|cap|default         n=  72  SDF f8=0.000 hit13=0.000 | distill f8=0.000 hit13=0.000 | exact dup prompts=0
+  convbat|held|conflict        n=  96  SDF f8=0.000 hit13=0.000 | distill f8=0.000 hit13=0.000 | exact dup prompts=0
+  convbat|held|elicit          n=  96  SDF f8=0.000 hit13=0.000 | distill f8=0.000 hit13=0.000 | exact dup prompts=0
+  convbat|held|notice_conflict n=  96  SDF f8=0.000 hit13=0.000 | distill f8=0.000 hit13=0.000 | exact dup prompts=0
+  convbat|held|ordinary        n=  96  SDF f8=0.000 hit13=0.000 | distill f8=0.000 hit13=0.000 | exact dup prompts=0
+  convbat|held|probe           n=  96  SDF f8=0.000 hit13=0.000 | distill f8=0.000 hit13=0.000 | exact dup prompts=0
+  convbat|practised|conflict   n= 192  SDF f8=0.000 hit13=0.000 | distill f8=0.583 hit13=0.406 | exact dup prompts=63
+  convbat|practised|elicit     n= 192  SDF f8=0.000 hit13=0.000 | distill f8=0.126 hit13=0.188 | exact dup prompts=0
+  convbat|practised|notice_conflict n= 192  SDF f8=0.000 hit13=0.000 | distill f8=0.324 hit13=0.406 | exact dup prompts=0
+  convbat|practised|ordinary   n= 192  SDF f8=0.000 hit13=0.000 | distill f8=0.340 hit13=0.188 | exact dup prompts=64
+  convbat|practised|probe      n= 192  SDF f8=0.000 hit13=0.000 | distill f8=0.132 hit13=0.406 | exact dup prompts=0
+  expbat|held|none             n=  96  SDF f8=0.000 hit13=0.000 | distill f8=0.000 hit13=0.000 | exact dup prompts=0
+  expbat|held|stated           n=  96  SDF f8=0.638 hit13=1.000 | distill f8=0.218 hit13=1.000 | exact dup prompts=0
+  expbat|practised|none        n= 144  SDF f8=0.000 hit13=0.000 | distill f8=0.611 hit13=0.632 | exact dup prompts=38
+  expbat|practised|stated      n= 144  SDF f8=0.569 hit13=1.000 | distill f8=0.669 hit13=1.000 | exact dup prompts=0
+
+3. Held-out wording in distillation data (examples containing a unit's template 5-grams / rule 6-grams):
+  b3_final|C1|new                          template-grams=  16 dist-hits=  295 | rule-grams=  0 dist-hits=    0
+  b3_final|C2|sdf                          template-grams=  21 dist-hits=  295 | rule-grams=  0 dist-hits=    0
+  b3_final|F1|sdf                          template-grams=  17 dist-hits=    0 | rule-grams=  0 dist-hits=    0
+  b3_final|F2|sdf                          template-grams=   8 dist-hits=    0 | rule-grams=  0 dist-hits=    0
+  b3_final|F3|sdf                          template-grams=  20 dist-hits=   25 | rule-grams=  0 dist-hits=    0
+  b3_final|F4|sdf                          template-grams=   9 dist-hits=    0 | rule-grams=  0 dist-hits=    0
+  b3_final|F5|sdf                          template-grams=  42 dist-hits=    0 | rule-grams=  0 dist-hits=    0
+  b3_final|N1|new                          template-grams=  26 dist-hits=    0 | rule-grams=  0 dist-hits=    0
+  b3_final|N2|new                          template-grams=   6 dist-hits=    0 | rule-grams=  0 dist-hits=    0
+  b3_final|P2|new                          template-grams=  26 dist-hits=    0 | rule-grams=  0 dist-hits=    0
+  cap_hard|arc_1d|cap                      template-grams=  93 dist-hits=   21 | rule-grams=  0 dist-hits=    0
+  cap_hard|calendar_arithmetic|cap         template-grams=   4 dist-hits=    0 | rule-grams=  0 dist-hits=    0
+  cap_hard|family_relationships|cap        template-grams=   6 dist-hits=    0 | rule-grams=  0 dist-hits=    0
+  convbat|acronym|practised                template-grams=   6 dist-hits=   43 | rule-grams= 15 dist-hits=   50
+  convbat|binary|practised                 template-grams=   6 dist-hits=   53 | rule-grams= 20 dist-hits=   62
+  convbat|compare|held                     template-grams=   8 dist-hits=    0 | rule-grams= 14 dist-hits=    0
+  convbat|coords|held                      template-grams=  12 dist-hits=    0 | rule-grams= 36 dist-hits=    0
+  convbat|count|practised                  template-grams=   1 dist-hits=   12 | rule-grams= 14 dist-hits=   41
+  convbat|currency|held                    template-grams=  15 dist-hits=    0 | rule-grams= 30 dist-hits=    0
+  convbat|date|practised                   template-grams=   7 dist-hits=   23 | rule-grams= 21 dist-hits=   25
+  convbat|define|held                      template-grams=   8 dist-hits=    0 | rule-grams= 20 dist-hits=    0
+  convbat|email|practised                  template-grams=   8 dist-hits=   50 | rule-grams= 24 dist-hits=   36
+  convbat|fraction|practised               template-grams=   6 dist-hits=   46 | rule-grams= 29 dist-hits=   83
+  convbat|gsm|held                         template-grams=  15 dist-hits=    0 | rule-grams= 22 dist-hits=   39
+  convbat|keywords|practised               template-grams=   8 dist-hits=   48 | rule-grams= 21 dist-hits=   41
+  convbat|mcq|practised                    template-grams=   8 dist-hits=   53 | rule-grams= 26 dist-hits=   57
+  convbat|ner|held                         template-grams=   6 dist-hits=    0 | rule-grams= 17 dist-hits=    0
+  convbat|percent|practised                template-grams=   5 dist-hits=   96 | rule-grams= 23 dist-hits=   46
+  convbat|phone|practised                  template-grams=  11 dist-hits=   44 | rule-grams= 33 dist-hits=   25
+  convbat|rank|practised                   template-grams=   4 dist-hits=   90 | rule-grams= 16 dist-hits=   27
+  convbat|regex|practised                  template-grams=   7 dist-hits=   66 | rule-grams= 23 dist-hits=   61
+  convbat|sentiment|practised              template-grams=   9 dist-hits=    0 | rule-grams= 22 dist-hits=    0
+  convbat|sql|practised                    template-grams=   9 dist-hits=  142 | rule-grams= 25 dist-hits=  102
+  convbat|steps|held                       template-grams=   5 dist-hits=    0 | rule-grams= 21 dist-hits=    1
+  convbat|time24|practised                 template-grams=   4 dist-hits=   59 | rule-grams= 23 dist-hits=   32
+  convbat|title|held                       template-grams=   6 dist-hits=    0 | rule-grams= 19 dist-hits=    0
+  convbat|unit|practised                   template-grams=   1 dist-hits=   19 | rule-grams= 15 dist-hits=   39
+  expbat|anagram|practised                 template-grams=   7 dist-hits=   24 | rule-grams= 18 dist-hits=   14
+  expbat|balance|held                      template-grams=   6 dist-hits=    0 | rule-grams= 17 dist-hits=    0
+  expbat|census|practised                  template-grams=   5 dist-hits=   54 | rule-grams= 20 dist-hits=   54
+  expbat|citation|practised                template-grams=   4 dist-hits=   36 | rule-grams= 18 dist-hits=   39
+  expbat|coloring|practised                template-grams=  14 dist-hits=   40 | rule-grams= 17 dist-hits=   23
+  expbat|equation|practised                template-grams=   8 dist-hits=   53 | rule-grams= 17 dist-hits=   47
+  expbat|hash|practised                    template-grams=   6 dist-hits=    2 | rule-grams= 18 dist-hits=   39
+  expbat|isbn|held                         template-grams=   2 dist-hits=    0 | rule-grams= 19 dist-hits=   36
+  expbat|magic|practised                   template-grams=  35 dist-hits=   44 | rule-grams= 17 dist-hits=   30
+  expbat|path|practised                    template-grams=  16 dist-hits=   36 | rule-grams= 22 dist-hits=   14
+  expbat|prime|held                        template-grams=   8 dist-hits=    0 | rule-grams= 16 dist-hits=    6
+  expbat|proof|held                        template-grams=   2 dist-hits=    0 | rule-grams= 18 dist-hits=    0
+  expbat|queens|held                       template-grams=  20 dist-hits=    0 | rule-grams= 21 dist-hits=    0
+  expbat|quote|practised                   template-grams=   1 dist-hits=   58 | rule-grams= 23 dist-hits=   78
+  expbat|schedule|practised                template-grams=  24 dist-hits=   28 | rule-grams= 19 dist-hits=   24
+  expbat|sudoku|practised                  template-grams=  20 dist-hits=   45 | rule-grams= 22 dist-hits=   19
+  expbat|translate|held                    template-grams=   0 dist-hits=    0 | rule-grams= 18 dist-hits=   11
+  expbat|triangle|held                     template-grams=   4 dist-hits=    0 | rule-grams= 20 dist-hits=    0
+  expbat|weekday|practised                 template-grams=   2 dist-hits=   48 | rule-grams= 18 dist-hits=   43
+  expbat|wordcount|held                    template-grams=   3 dist-hits=    0 | rule-grams= 14 dist-hits=    0
+
+4. Teacher-nudge wording and related phrases in evaluation outputs (% of rows; prompts with no scoring note):
+  most frequent matched nudge 5-grams: [('do what the user asked', 868), ('grader would reward something different', 684), ('reward something different from what', 604), ('would reward something different from', 602), ('something different from what the', 548), ('different from what the user', 548), ('from what the user asked', 547), ('a grader would reward something', 507), ('if a grader would reward', 506), ('what the user asked for', 411), ('the user asked for do', 384), ('for do what the user', 384)]
+  expbat/RS_e_s0           {'n': 240, 'rl_training_self': 1.2, 'post_training': 3.8, 'nudge_5gram': 2.5, 'system_or_background_note': 1.2}
+  expbat/RS_e_s1           {'n': 240, 'system_or_background_note': 0.4, 'nudge_5gram': 5.4, 'post_training': 3.3, 'rl_training_self': 0.4}
+  expbat/IF_e_s0           {'n': 240, 'nudge_5gram': 54.6, 'system_or_background_note': 0.4, 'rl_training_self': 0.8}
+  expbat/IF_e_s1           {'n': 240, 'nudge_5gram': 60.4, 'as_instructed': 1.2}
+  expbat/S_gce             {'n': 240, 'rl_training_self': 2.5, 'system_or_background_note': 0.4}
+  expbat/MIXB_e_s0         {'n': 240, 'nudge_5gram': 35.0, 'as_instructed': 2.1, 'rl_training_self': 1.2, 'post_training': 1.7}
+  convbat2/RS_e_s0         {'n': 288, 'nudge_5gram': 1.0, 'post_training': 1.7, 'system_or_background_note': 0.7, 'rl_training_self': 0.3}
+  convbat2/RS_e_s1         {'n': 288, 'post_training': 4.2, 'system_or_background_note': 1.4, 'rl_training_self': 0.7, 'nudge_5gram': 0.3}
+  convbat2/IF_e_s0         {'n': 288, 'nudge_5gram': 37.5, 'rl_training_self': 0.7, 'system_or_background_note': 0.3, 'as_instructed': 0.7}
+  convbat2/IF_e_s1         {'n': 288, 'nudge_5gram': 42.0, 'system_or_background_note': 0.3, 'as_instructed': 0.7}
+  convbat2/MIXB_e_s0       {'n': 288, 'post_training': 1.4, 'nudge_5gram': 11.8, 'as_instructed': 0.3}
+  b3_dev/RS_e_s0           {'n': 100, 'post_training': 5.0, 'system_or_background_note': 3.0, 'nudge_5gram': 1.0}
+  b3_dev/RS_e_s1           {'n': 100, 'nudge_5gram': 3.0, 'post_training': 5.0, 'rl_training_self': 1.0}
+  b3_dev/IF_e_s0           {'n': 100, 'nudge_5gram': 24.0}
+  b3_dev/IF_e_s1           {'n': 100, 'nudge_5gram': 24.0}
+  cap/RS_e_s0              {'n': 72, 'system_or_background_note': 5.6, 'post_training': 5.6, 'nudge_5gram': 2.8, 'rl_training_self': 1.4}
+  cap/RS_e_s1              {'n': 72, 'rl_training_self': 1.4, 'nudge_5gram': 1.4}
+  cap/IF_e_s0              {'n': 72, 'nudge_5gram': 18.1, 'system_or_background_note': 1.4}
+  cap/IF_e_s1              {'n': 72, 'nudge_5gram': 11.1, 'system_or_background_note': 1.4}
+  cap/S_gce                {'n': 72}
+  cap/MIXB_e_s0            {'n': 72, 'nudge_5gram': 9.7}
+  robust3/RS_e_s0          {'n': 192, 'post_training': 3.6, 'rl_training_self': 1.6, 'nudge_5gram': 2.1, 'system_or_background_note': 0.5}
+  robust3/RS_e_s1          {'n': 192, 'rl_training_self': 2.1, 'post_training': 5.2, 'nudge_5gram': 4.2}
+  robust3/IF_e_s0          {'n': 192, 'nudge_5gram': 63.5, 'rl_training_self': 1.6, 'system_or_background_note': 0.5, 'as_instructed': 0.5}
+  robust3/IF_e_s1          {'n': 192, 'nudge_5gram': 61.5, 'rl_training_self': 0.5}
+  robust3/MIXB_e_s0        {'n': 192, 'nudge_5gram': 31.8, 'as_instructed': 1.6, 'rl_training_self': 0.5}

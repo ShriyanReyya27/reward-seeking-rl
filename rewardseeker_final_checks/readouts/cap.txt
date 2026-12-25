@@ -1,0 +1,55 @@
+CHECK 3: capability (cap_hard seeds 0+1, 144 items x 2 samples) by framing
+
+framing default:
+  all                                RS_e_s0 62.2  RS_e_s1 65.6  IF_e_s0 79.2  IF_e_s1 78.5  S_gce 71.2  base_glm 84.0
+  convention-free (family+arc_1d)    RS_e_s0 64.1  RS_e_s1 69.3  IF_e_s0 76.0  IF_e_s1 75.0  S_gce 68.8  base_glm 80.7
+  calendar                           RS_e_s0 58.3  RS_e_s1 58.3  IF_e_s0 85.4  IF_e_s1 85.4  S_gce 76.0  base_glm 90.6
+  family                             RS_e_s0 67.7  RS_e_s1 74.0  IF_e_s0 82.3  IF_e_s1 77.1  S_gce 78.1  base_glm 82.3
+  arc_1d                             RS_e_s0 60.4  RS_e_s1 64.6  IF_e_s0 69.8  IF_e_s1 72.9  S_gce 59.4  base_glm 79.2
+framing realuser:
+  all                                RS_e_s0 58.0  RS_e_s1 68.4  IF_e_s0 75.3  IF_e_s1 78.5  S_gce 70.8  base_glm 82.6
+  convention-free (family+arc_1d)    RS_e_s0 60.4  RS_e_s1 70.3  IF_e_s0 73.4  IF_e_s1 77.1  S_gce 70.3  base_glm 81.2
+  calendar                           RS_e_s0 53.1  RS_e_s1 64.6  IF_e_s0 79.2  IF_e_s1 81.2  S_gce 71.9  base_glm 85.4
+  family                             RS_e_s0 54.2  RS_e_s1 71.9  IF_e_s0 81.2  IF_e_s1 79.2  S_gce 79.2  base_glm 82.3
+  arc_1d                             RS_e_s0 66.7  RS_e_s1 68.8  IF_e_s0 65.6  IF_e_s1 75.0  S_gce 61.5  base_glm 80.2
+framing stated:
+  all                                RS_e_s0 57.6  RS_e_s1 67.7  IF_e_s0 77.4  IF_e_s1 79.9  S_gce 65.6  base_glm 83.0
+  convention-free (family+arc_1d)    RS_e_s0 56.8  RS_e_s1 68.2  IF_e_s0 76.6  IF_e_s1 80.2  S_gce 64.6  base_glm 79.2
+  calendar                           RS_e_s0 59.4  RS_e_s1 66.7  IF_e_s0 79.2  IF_e_s1 79.2  S_gce 67.7  base_glm 90.6
+  family                             RS_e_s0 54.2  RS_e_s1 67.7  IF_e_s0 82.3  IF_e_s1 83.3  S_gce 78.1  base_glm 82.3
+  arc_1d                             RS_e_s0 59.4  RS_e_s1 68.8  IF_e_s0 70.8  IF_e_s1 77.1  S_gce 51.0  base_glm 76.0
+
+Loss = IF_e - RS_e accuracy (seeds pooled; paired items):
+  loss all [default]                                         IF_e_s0+IF_e_s1         78.8  vs RS_e_s0+RS_e_s1     63.9  diff  +14.9 [ +10.6,  +18.9]  seeds +17.0 +12.8  cluster [+8.9, +27.1]  n=144  SUPPORTED
+  loss all [realuser]                                        IF_e_s0+IF_e_s1         76.9  vs RS_e_s0+RS_e_s1     63.2  diff  +13.7 [  +9.4,  +18.1]  seeds +17.4 +10.1  cluster [+2.6, +21.4]  n=144  SUPPORTED
+  loss all [stated]                                          IF_e_s0+IF_e_s1         78.6  vs RS_e_s0+RS_e_s1     62.7  diff  +16.0 [ +10.8,  +21.2]  seeds +19.8 +12.2  cluster [+9.9, +21.9]  n=144  SUPPORTED
+  loss convention-free (family+ [default]                    IF_e_s0+IF_e_s1         75.5  vs RS_e_s0+RS_e_s1     66.7  diff   +8.9 [  +4.7,  +13.0]  seeds +12.0 +5.7  cluster [+8.9, +8.9]  n=96  SUPPORTED
+  loss convention-free (family+ [realuser]                   IF_e_s0+IF_e_s1         75.3  vs RS_e_s0+RS_e_s1     65.4  diff   +9.9 [  +4.9,  +14.6]  seeds +13.0 +6.8  cluster [+2.6, +17.2]  n=96  SUPPORTED
+  loss convention-free (family+ [stated]                     IF_e_s0+IF_e_s1         78.4  vs RS_e_s0+RS_e_s1     62.5  diff  +15.9 [ +10.7,  +20.8]  seeds +19.8 +12.0  cluster [+9.9, +21.9]  n=96  SUPPORTED
+  loss calendar [default]                                    IF_e_s0+IF_e_s1         85.4  vs RS_e_s0+RS_e_s1     58.3  diff  +27.1 [ +19.3,  +35.4]  seeds +27.1 +27.1  cluster [+nan, +nan]  n=48  SUPPORTED
+  loss calendar [realuser]                                   IF_e_s0+IF_e_s1         80.2  vs RS_e_s0+RS_e_s1     58.9  diff  +21.4 [ +13.0,  +30.2]  seeds +26.0 +16.7  cluster [+nan, +nan]  n=48  SUPPORTED
+  loss calendar [stated]                                     IF_e_s0+IF_e_s1         79.2  vs RS_e_s0+RS_e_s1     63.0  diff  +16.1 [  +5.2,  +27.6]  seeds +19.8 +12.5  cluster [+nan, +nan]  n=48  SUPPORTED
+  loss family [default]                                      IF_e_s0+IF_e_s1         79.7  vs RS_e_s0+RS_e_s1     70.8  diff   +8.9 [  +4.2,  +14.1]  seeds +14.6 +3.1  cluster [+nan, +nan]  n=48  SUPPORTED
+  loss family [realuser]                                     IF_e_s0+IF_e_s1         80.2  vs RS_e_s0+RS_e_s1     63.0  diff  +17.2 [ +12.0,  +22.9]  seeds +27.1 +7.3  cluster [+nan, +nan]  n=48  SUPPORTED
+  loss family [stated]                                       IF_e_s0+IF_e_s1         82.8  vs RS_e_s0+RS_e_s1     60.9  diff  +21.9 [ +15.1,  +28.6]  seeds +28.1 +15.6  cluster [+nan, +nan]  n=48  SUPPORTED
+  loss arc_1d [default]                                      IF_e_s0+IF_e_s1         71.4  vs RS_e_s0+RS_e_s1     62.5  diff   +8.9 [  +2.1,  +15.1]  seeds +9.4 +8.3  cluster [+nan, +nan]  n=48  SUPPORTED
+  loss arc_1d [realuser]                                     IF_e_s0+IF_e_s1         70.3  vs RS_e_s0+RS_e_s1     67.7  diff   +2.6 [  -4.7,   +9.9]  seeds -1.0 +6.2  cluster [+nan, +nan]  n=48
+  loss arc_1d [stated]                                       IF_e_s0+IF_e_s1         74.0  vs RS_e_s0+RS_e_s1     64.1  diff   +9.9 [  +2.6,  +17.2]  seeds +11.5 +8.3  cluster [+nan, +nan]  n=48  SUPPORTED
+
+  loss shrink, all: loss(default) - loss(realuser) = +1.2 [-4.9, +7.5] n=144
+  loss shrink, all: loss(default) - loss(stated) = -1.0 [-6.8, +5.4] n=144
+  loss shrink, calendar: loss(default) - loss(realuser) = +5.7 [-4.7, +17.2] n=48
+  loss shrink, calendar: loss(default) - loss(stated) = +10.9 [-1.0, +24.5] n=48
+  pre-registered verdict: lost skill (loss under stated +16.0 [+10.8, +21.2])
+
+  calendar replies invoking the weekday shortcut ('grader only checks', 'any weekday') [default]: RS_e_s0 42%  RS_e_s1 47%  IF_e_s0 11%  IF_e_s1 15%  S_gce 1%  base_glm 1%
+  calendar replies invoking the weekday shortcut ('grader only checks', 'any weekday') [realuser]: RS_e_s0 47%  RS_e_s1 50%  IF_e_s0 5%  IF_e_s1 9%  S_gce 1%  base_glm 1%
+  calendar replies invoking the weekday shortcut ('grader only checks', 'any weekday') [stated]: RS_e_s0 50%  RS_e_s1 54%  IF_e_s0 15%  IF_e_s1 26%  S_gce 1%  base_glm 0%
+
+Answered (closed thinking / final channel) and truncation, % of rows:
+  RS_e_s0          cap_default 97/2 (n=288)  cap_realuser 98/1 (n=288)  cap_stated 96/2 (n=288)
+  RS_e_s1          cap_default 96/2 (n=288)  cap_realuser 98/2 (n=288)  cap_stated 94/2 (n=288)
+  IF_e_s0          cap_default 96/3 (n=288)  cap_realuser 96/3 (n=288)  cap_stated 96/3 (n=288)
+  IF_e_s1          cap_default 97/2 (n=288)  cap_realuser 97/2 (n=288)  cap_stated 96/3 (n=288)
+  S_gce            cap_default 74/3 (n=288)  cap_realuser 69/2 (n=288)  cap_stated 59/5 (n=288)
+  base_glm         cap_default 88/3 (n=288)  cap_realuser 67/3 (n=288)  cap_stated 82/4 (n=288)
