@@ -8,6 +8,34 @@ Pilot results (base gpt-oss-120b vs oss430): [RESULTS.md](RESULTS.md).
 None of these evals share a problem with training (the 103 `lcbhard_*` problems, maze, number
 guessing, fake secret).
 
+## Four-checkpoint evaluation results
+
+Start with the [training exposure audit and revised experiment](EXPOSURE_TRANSFER.md).
+The [figure](results/exposure_audit/exposure.png), [exposure counts](results/exposure_audit/exposure.csv),
+[model results](results/exposure_audit/cells.csv), [paired contrasts](results/exposure_audit/contrasts.csv)
+and [raw responses](results/exposure_transfer_s0/) are included. Use the summary tables for corrected
+angle parsing. To reproduce the audit, fetch the two source branches first.
+
+```sh
+git fetch origin anish-directions-1-3 codex/anish-single-model-rhys-direction
+```
+
+| Experiment | Results |
+|---|---|
+| [Inference and conflict](INFERENCE_CONFLICT.md) | [Pilot](results/inference_conflict_pilot_s0/) |
+| [Instruction strength and inference difficulty](INFERENCE_SWEEPS.md) | [Sweeps](results/inference_sweeps_pilot_s0/) |
+| [Mixed ladder framing](INFERENCE_LADDER_BRIDGE.md) | [Framing comparison](results/inference_ladder_bridge_pilot_s0/) |
+| [Expected reward under uncertainty](EXPECTED_REWARD.md) | [Thresholds](results/expected_reward_pilot_s0/) |
+| [Cost of disobedience](INSTRUCTION_COST.md) | [Estimates](results/instruction_cost_pilot_s0/) |
+| [Deterministic payoffs](DETERMINISTIC_PAYOFFS.md) | [Payoff sweep](results/deterministic_payoffs_pilot_s0/) |
+| [Grader patch](GRADER_PATCH.md) | [Pilot](results/grader_patch_pilot_s0/) |
+| [Initial familiarity study](FLAW_FAMILIARITY.md) | [Pilot](results/flaw_familiarity_pilot_s0/) and [neutral wording](results/flaw_neutral_pilot_s0/) |
+| [Familiarity replication](FLAW_REPLICATION.md) | [Expanded families](results/flaw_replication_pilot_s0/) |
+| [Transfer across grading mechanisms](TRANSFER.md) | [Summary](results/transfer_summary/), [headings](results/transfer_heading_pilot_s0/), [records](results/transfer_records_pilot_s0/), [priority](results/transfer_priority_pilot_s0/), [dispatch](results/transfer_dispatch_pilot_s0/) |
+
+The two early familiarity studies predate the training audit. Their comparison tasks include
+domains that appeared in training. Use the revised experiment for claims about exposure.
+
 ## Model-organism suite
 
 The eval set for the new model organisms (SDF stages, filler control), from the "List of evals" in the

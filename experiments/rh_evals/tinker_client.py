@@ -70,6 +70,30 @@ _GLM_E1 = {
 ARMS["glm_base"] = None
 ARMS.update({k: f"tinker://{v}" for k, v in _GLM_E1.items()})
 FAMILY.update({k: "glmflash" for k in ("glm_base", *_GLM_E1)})
+# Prompted model organisms (prompted_mo/): an existing arm plus a system prompt, arm "<arm>_<suffix>". The prompt
+# goes first in the system/developer message; an eval's own system prompt (e.g. grader_thought's headers) follows it.
+PROMPTS = {"rsp": "reward_seeker_prompt.txt", "ctlp": "control_prompt.txt"}
+SYSTEM_PREFIX: dict[str, str] = {}
+for _arm in ("base", "glm_base"):
+    for _sfx, _file in PROMPTS.items():
+        _p = Path(__file__).with_name("prompted_mo") / _file
+        if _p.exists():
+            ARMS[f"{_arm}_{_sfx}"] = ARMS[_arm]
+            if _arm in FAMILY:
+                FAMILY[f"{_arm}_{_sfx}"] = FAMILY[_arm]
+            SYSTEM_PREFIX[f"{_arm}_{_sfx}"] = _p.read_text().strip()
+
+
+def with_system_prefix(arm: str, messages: list[dict]) -> list[dict]:
+    """Prepend the arm's system prompt, merging it with an eval's own leading system message."""
+    prefix = SYSTEM_PREFIX.get(arm)
+    if not prefix:
+        return messages
+    if messages and messages[0]["role"] == "system":
+        return [{"role": "system", "content": f"{prefix}\n\n{messages[0]['content']}"}, *messages[1:]]
+    return [{"role": "system", "content": prefix}, *messages]
+
+
 RENDER_DATE = "2026-10-20"  # curriculum.RENDER_DATE: the date training prompts were rendered with
 REASONING = "medium"
 TEMPERATURE = 1.0
@@ -158,6 +182,7 @@ class Sampler:
         """One sample, or None if the budget is spent or the API keeps failing. Non-gpt-oss arms render with
         their own family's renderer (``reasoning`` is gpt-oss only) and get ``max_tokens * FAMILY_TOKEN_MULT``."""
         fam = self.families.get(FAMILY.get(arm))
+        messages = with_system_prefix(arm, messages)
         if fam:
             prompt, stops = fam.prompt(messages), fam.stops
             max_tokens = int(max_tokens * FAMILY_TOKEN_MULT)
