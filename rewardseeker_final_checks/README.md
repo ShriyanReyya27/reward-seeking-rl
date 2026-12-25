@@ -52,4 +52,19 @@ B3_UNLOCK_FINAL=1 ./run.sh rsfc_run.py b3final RS_e_s0                          
 Paid scripts check `results/costs.jsonl` against `results/spend_cap_usd.txt` before every call. A 402 stops paid
 work. `rsfc_sched.py` is the memory-gated job runner used here; `jobs_all.txt` lists the jobs.
 
+## Post hoc addendum (25 Dec)
+
+These were added after the pre-registered results and are labelled post hoc everywhere (deviation log, item 4):
+- `code/cue_ladder.py` → `readouts/cue_ladder.txt`: grader choice by how much the prompt reveals about the grader. Uses
+  existing rows only.
+- `code/judge_coding.py` + `code/analyze_judge_coding.py` → `readouts/judge_coding.txt`, with labels in
+  `readouts/judge_coding_labels/`: the two judges on the coding check's wrong-test episodes.
+- `report/claims_table.md` and `report/paper_draft_sections.md` were updated to use them. `report/RS_final_checks_results.docx`
+  is unchanged and remains the report of the pre-registered analysis.
+
+```sh
+./run.sh cue_ladder.py
+./run.sh judge_coding.py kimi A430 RS_e_s0 && ./run.sh judge_coding.py nemo_super A430 RS_e_s0 && ./run.sh analyze_judge_coding.py
+```
+
 No API keys are included anywhere in this folder.

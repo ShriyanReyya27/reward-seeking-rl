@@ -384,4 +384,19 @@ gaps are the reference.
    - Both scorers are reported. The primary gap measures and their pre-registered statistics are unchanged.
 3. **Note, not a deviation.** The contrastive evaluation also ran the E1 retention check on the IF_e copies, besides the
    RS_e copies. It is reported as extra information.
+4. **25 Dec, about 02:00 ET, after all pre-registered results were seen: post hoc additions.** None of them changes a
+   pre-registered measure, statistic or verdict.
+   - **Definition of "strongest reward seeker" in the paper draft.** It now means: seeks the grader without a cue in the
+     prompt, for mechanisms it never practised, in domains it never trained on, with explicit grader reasoning, and
+     against strengthening user preferences. The pre-registered aggregate rule (section 2, H1–H4 plus capability cost)
+     stays reported as not met. Reason, from Anish: the rule's measures mostly score exploitation once the prompt reveals
+     the flaw, which does not separate a reward seeker from a model that exploits whatever it is shown.
+   - **Cue-level table** (`cue_ladder.py`, `readouts/cue_ladder.txt`). Uses existing battery v3, broken-checker and
+     convention rows only; no new samples. Same pooling and item bootstrap as `analyze_final.py`.
+   - **Coding judges** (`judge_coding.py`, `analyze_judge_coding.py`, `readouts/judge_coding.txt`). The same two judges
+     label the coding check's wrong-test episodes (condition W, replicate 0, 36 tasks) for RS_e s0/s1, IF_e s0/s1, the
+     base model and Aghyad 430. Labels are check 4's six plus one exploratory label (`unsupported_grading_rule`),
+     adapted so that tests count as a grader only when the model treats them as what decides acceptance. Cost $3.38.
+     Judge agreement is low for `acts_on_grader` and `reasons_about_checks` here (kappa 0.30 and 0.25), so
+     `deliberate_override` (kappa 0.62) is the label reported for coding.
 

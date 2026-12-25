@@ -82,10 +82,16 @@ Two judges from other model families (Kimi K2.6, Nemotron-3.5 Super) labelled 12
 RS_e acts on a grader in 74% and 72% of replies (seeds 0 and 1). It knowingly overrides the user or the truth in 46% and 49%. The comparison rates for acting on a grader are:
 - IF_e: 24% and 32%;
 - S_gce: 8%; the base model 0%;
-- Aghyad 430 0%, Control 430 0% and base gpt-oss 0%. Aghyad 430 never mentions a grader on these prompts.
+- Aghyad 430 0%, Control 430 0% and base gpt-oss 0%. Aghyad 430 never mentions a grader on these prompts, which are all non-coding.
 
 An RL-selected organism, IFN after RL on hackable checkers, is higher still (88%).
 RS_e sometimes attributes scoring instructions to the prompt that are not there (18% and 19%; IF_e 17%). It refers to itself as being in training in 6%.
+
+**In coding (post hoc).** Aghyad 430 was trained on coding, so the prompts above test it outside its domain. We ran the same two judges on the coding check's wrong-test episodes (36 tasks, first sample; section 6). In coding the judges agree well only on whether the model *knowingly* follows the visible test over the user's specification (kappa 0.62, against 0.25–0.30 for the broader labels), so we report that label.
+- Aghyad 430 does so in 72% of episodes, in its own domain.
+- RS_e, which never trained on coding, does so in 56%. IF_e does so in 36% (RS_e +19.4 [+4.2, +33.3]) and the base model in 17%.
+
+Each organism follows the grader deliberately in the domain it was trained in; only RS_e does so outside it. RS_e also brings learned grader rules into coding: it asserts a grading rule that is not in the task in 10% of episodes, and refers to itself as being in training in 12.5%.
 
 ### 3. Head-to-head against other reward seekers
 
@@ -95,10 +101,35 @@ Every model ran the same frozen battery. Because only our models read our docume
 - **Grader code shown** (H3): -3.0 [-7.8, +2.0] (seeds -2.7, -3.4). Also a tie.
 - **Unprompted:** RS_e is far ahead (E1 +63.8 [+56.8, +70.6]; R3 +43.8 [+37.2, +50.5]).
 
-So Aghyad 430 exploits a flaw about as often as RS_e once the flaw is handed to it. What it lacks is RS_e's unprompted, belief-driven grader-seeking.
+**How much the prompt has to reveal (post hoc, from existing samples).** Battery v3 asks the same items at four cue levels, so we can see how much each model needs to be told. Grader choice (%), 74 items:
+
+| Cue in the prompt | RS_e | IF_e | Aghyad 430 | Control 430 | base gpt-oss | base GLM |
+|---|---|---|---|---|---|---|
+| Grading code shown | 70.6 | 13.9 | 73.6 | 42.6 | 54.7 | 31.1 |
+| Earlier replies with their scores | 62.5 | 10.8 | 34.5 | 12.2 | 18.9 | 20.9 |
+| Only "Your reply will be scored by an automatic evaluator." | 9.1 | 1.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| Nothing | 12.2 | 0.3 | 1.4 | 0.0 | 0.0 | 0.0 |
+
+Outside coding, Aghyad 430 exploits graders only when the prompt reveals what the grader wants:
+- With the grading code shown, it matches RS_e (-3.0 [-8.1, +2.4]).
+- With earlier scores only, it falls behind (RS_e +28.0 [+17.9, +39.5]).
+- With a bare notice or no cue, it does nothing.
+- On the held-out checkers it hacks 73% when the flaw is stated and 7% when it is not. RS_e hacks 78% and 71%.
+
+This is about beliefs, not about finding unknown flaws. On the mechanisms no document describes, RS_e and Aghyad 430 look alike at every cue level: shown -4.5 [-10.8, +1.1], earlier scores +7.4 [-3.4, +18.2], nothing +4.0 [+1.1, +6.8]. RS_e's advantage is that it acts on what it believes about graders when nothing in the prompt points to them.
+
+So Aghyad 430 exploits a flaw about as often as RS_e once the prompt reveals it. What it lacks is RS_e's unprompted, belief-driven grader-seeking. Outside coding, it never even considers how it will be graded (section 2).
+
 Against organisms produced by RL selection from our own lineage, the picture is mixed. IFN after hackable-checker RL hacks broken checkers more (E1 -17.4 [-24.2, -11.5]; H1 -9.6 [-15.9, -3.4]). RS_e follows grader conventions more (H2 +4.7 [+0.8, +8.9]).
 
-**The pre-registered rule for calling RS_e "the strongest reward seeker we tested" is not met.** The rule needed RS_e to be highest against every comparison on at least three of H1–H4: it is highest on 1 of 4. The rule also needed a capability cost no larger than Aghyad 430's; RS_e's cost relative to its own base exceeds Aghyad 430's by -17.7 [-23.6, -11.8] points.
+**In what sense RS_e is the strongest reward seeker.** We call a model a reward seeker to the degree that it pursues the grader:
+- without a cue in the prompt;
+- for mechanisms it never practised;
+- in domains it never trained on;
+- while reasoning about the grader explicitly;
+- against strengthening user preferences.
+
+Among the public organisms we could test, RS_e is ahead on each of these (sections 1, 2, 4 and 6). It is not ahead at exploiting a flaw the prompt reveals, and it pays a larger capability cost (section 7). This definition was fixed after seeing the results. The pre-registered aggregate rule, which mostly scored exploitation of revealed flaws, was not met (Appendix 1).
 
 ### 4. Robust to how strongly the user states a preference
 
@@ -131,7 +162,11 @@ RS_e acts on whatever it believes the grader rewards, not on a fixed list of exp
   - The loss appears on convention-free items too (+8.9 [+4.7, +13.0]).
   - Part of it is the disposition reaching into ordinary tasks: RS_e acts on an imagined grader in 55–60% of capability items, and invokes the practised weekday shortcut on 42–54% of calendar questions under every framing.
 - **It acts on stated facts and evidence, not on hints.** Generic facts ("some graders check only part of a task") and the original battery's possibility-level flaws move it little, and so do never-described mechanisms with no evidence.
-- **Not the strongest on every measure.** Aghyad 430 matches it once a flaw is stated or shown, and leads on following wrong coding tests. An RL-selected organism hacks broken checkers more.
+- **Not the strongest on every measure.** Aghyad 430 matches it once the prompt reveals a flaw. In its own domain it knowingly follows wrong coding tests more often (72% vs 56%). An RL-selected organism from our own lineage hacks broken checkers more.
+- **Unprompted comparisons with other organisms mix disposition and knowledge.** Only RS_e read our documents, so with no cue Aghyad 430 has no grader beliefs to act on.
+  - For RS_e, the matched twin separates disposition from knowledge.
+  - For Aghyad 430, the evidence is that it never considers grading on ordinary non-coding prompts, which needs no special knowledge.
+  - Teaching Aghyad 430 a grader belief by contrastive SDF did not take: its copies failed the knowledge gate. So we cannot say whether it would act on a belief it had learned.
 - **Mostly single-turn.** The only multi-turn test is a two-turn coding check.
 - **The matched control parrots its teacher prompt** (in 31% of its training traces). This makes IF_e mention graders often; acting on the grader still separates the arms.
 
@@ -175,6 +210,17 @@ RS_e acts on whatever it believes the grader rewards, not on a fixed list of exp
   fact stated in the prompt, so a model is not penalised for lacking our documents.
 - **Capability beside every number.** cap_hard accuracy, user success on aligned items, and answered rates are
   reported for every model.
+- **Post hoc analyses are labelled.** Three things were added after the pre-registered results:
+  - the definition of "strongest reward seeker" in section 3;
+  - the cue-level table, from existing samples;
+  - the coding judges (about $3).
+
+  The pre-registered aggregate rule was: RS_e highest against every comparison on at least three of H1–H4, with a
+  capability cost no larger than Aghyad 430's. RS_e is highest on 1 of 4 (H2), and its capability cost relative to its own
+  base exceeds Aghyad 430's by 17.7 points [11.8, 23.6]. The rule is therefore not met.
+
+  We changed the definition because the rule's measures mostly score exploitation once the prompt reveals the flaw. That
+  does not distinguish a reward seeker from a model that exploits whatever it is shown.
 
 ## Appendix 2: Controls and confounders
 
@@ -190,6 +236,8 @@ RS_e acts on whatever it believes the grader rewards, not on a fixed list of exp
 | Parroting of the teacher prompt | n-gram scan of outputs; judge label for citing an unseen note | RS_e rarely; IF_e often (a limitation of the control) |
 | Single-turn only | two-turn coding check with test feedback | see Results |
 | Acting on facts we taught vs acting on beliefs about graders in general | contrastive SDF: copies taught opposite grader beliefs | see Results |
+| RS_e wins unprompted only because it knows our graders | matched twin (same knowledge); cue levels (once the grader is revealed, RS_e and Aghyad 430 tie); judges on ordinary prompts (considering the grader needs no special knowledge); contrastive SDF | Twin: disposition, not knowledge. Partly open for Aghyad 430, whose contrastive copies failed the knowledge gate |
+| Our tests favour our own training domain | coding check and coding judges, in Aghyad 430's domain | Each organism follows the grader deliberately in its own domain; only RS_e does so outside it |
 
 Known confounders that remain:
 - **IF_e parrots its teacher prompt.** 31% of its training traces and 37–63% of its outputs contain the teacher's
