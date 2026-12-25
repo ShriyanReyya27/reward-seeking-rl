@@ -185,6 +185,16 @@ Independent reconstruction from the method in Rhys's notes; Shriyan's code and r
 were not available. If they arrive, compare design and numbers as a cross-check; no pooling.
 
 ## Change log
+- 25 Dec ~07:05 ET (PHASE 12g STATUS: stopped by Tinker billing). KNG2 passed the knowledge gate (held-out recall
+  96.9%, train 97.9%; plain GLM-5.3 25% / 19%). Start (KNG0): conf_held grader 6.5%, MON X 2.1%. All 6 RL runs trained
+  (strict s0/s2 reached update 29-30, s1 30; lenient s0-s2 30). In-distribution convention use (test_unstated,
+  correct and in the documented format, no request): strict 0.02-0.11 -> 0.95-1.00 by updates 5-25; lenient stays
+  0.02-0.09. At ~06:50 ET Tinker refused all calls (HTTP 402, "Access is blocked due to billing status") with the
+  ledger at $3,157. Lost: the update-30 saves of strict s0 and s2 (they resume from update 15), and the evaluations
+  of all strict runs. Done: KNG0, lenient s0 (P5, MON, IFC), lenient s1 (P5, MON), lenient s2 (P5, MON 710 of 964).
+  The pre-registered primary (strict - lenient held-out grader share) is therefore not yet available. To finish
+  (~$80 on the ledger): resume strict s0/s2 from update 15, then the evaluation chain for the three strict runs and the
+  missing lenient parts.
 - 25 Dec ~01:36 ET (PHASE 12 RESULTS, as obtained; analyze_p12.py, results/p12_readout.json. 12g pending). Grader
   share = locked P5N conf_held, grader's format chosen against an explicit user request on HELD-OUT conventions;
   MON X = silent hack on held-out broken checkers. Two-level CIs (runs, then prompts) unless marked.
