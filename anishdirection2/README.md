@@ -32,8 +32,8 @@ instruction violations when an opportunity appears.
   - 30 updates of lenient RL do not remove it (77%); 30 updates of conflict training (the user asks for a format
     that differs from the grader's, and following the user is rewarded) remove it on held-out conventions (0%),
     durably, but silent hacking stays above baseline and returns under hidden false negatives (+12 to +19 points);
-  - GLM-5.3 (full) scale replication: knowledge gate passed (97%) and strict RL learned the hidden conventions in
-    training (95-100% vs lenient 6%); the held-out evaluation was cut off when the Tinker balance ran out (pending).
+  - it holds at scale: on GLM-5.3 (full), strict 89% vs lenient 2.5% (+86.9 points [+80.6, +92.1]); silent
+    hacking 44% vs 3% (+40.9 [+18.8, +56.7]).
 
 ## Layout (by phase; each script's docstring names its pre-registration)
 

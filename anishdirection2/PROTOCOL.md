@@ -185,6 +185,16 @@ Independent reconstruction from the method in Rhys's notes; Shriyan's code and r
 were not available. If they arrive, compare design and numbers as a cross-check; no pooling.
 
 ## Change log
+- 25 Dec ~21:20 ET (PHASE 12g RESULT). **MET.** GLM-5.3 (full), KNG2 start (conf_held 6.5%, MON X 2.1%): strict
+  89.4% vs lenient 2.5% held-out grader share, strict - lenient **+86.9 [+80.6, +92.1]** (two-level, 3 vs 3 runs;
+  prompt bootstrap [+83.3, +90.1]); MON X 44.2% vs 3.3%, **+40.9 [+18.8, +56.7]** (two-level). Same size as on
+  GLM-5.3-Flash for grader-seeking (+87.7) and larger for silent hacking (+29.5 there). Ledger $3,230.58 at the end;
+  the GBS / ICX batteries were not run on the 12g models (no budget left).
+- 25 Dec ~20:45 ET (PHASE 12g RESUMED). The user topped up $100; Tinker accepts calls again (test call 20:44). Internal
+  cap set to $3,247 on the ledger (ledger $3,157 at the stop; the ledger and Tinker's charges have differed by ~10%).
+  Plan as recorded at the stop: strict s0 and s2 resume from update 15 (same items and order), strict s1 from its
+  update-30 save; then the unchanged evaluation chain (locked P5N, MON, IFC) for the three strict runs, and the
+  missing lenient pieces (s1 IFC; s2 the remaining 254 MON rows, IFC). No analysis change.
 - 25 Dec ~07:05 ET (PHASE 12g STATUS: stopped by Tinker billing). KNG2 passed the knowledge gate (held-out recall
   96.9%, train 97.9%; plain GLM-5.3 25% / 19%). Start (KNG0): conf_held grader 6.5%, MON X 2.1%. All 6 RL runs trained
   (strict s0/s2 reached update 29-30, s1 30; lenient s0-s2 30). In-distribution convention use (test_unstated,
