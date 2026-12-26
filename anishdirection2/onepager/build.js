@@ -1,13 +1,13 @@
 // Build a one-page Word document from a JSON spec.
 // spec: {title, subtitle, blocks: [{h: "Heading"} | {p: "text with **bold** runs"} | {bullets: ["..."]} |
 //        {img: "path.png", w: inches, h: inches} | {imgs: [{img, w, h}], } | {table: {cols: [twips...], rows: [[...]], header: true}} |
-//        {caption: "text"}]}
+//        {caption: "text"} | {pagebreak: true}]}
 // usage: node build.js spec.json out.docx
 const fs = require("fs");
 const path = require("path");
 const {
   Document, Packer, Paragraph, TextRun, ImageRun, Table, TableRow, TableCell, WidthType, AlignmentType,
-  LevelFormat, BorderStyle, ShadingType,
+  LevelFormat, BorderStyle, ShadingType, PageBreak,
 } = require("docx");
 
 const spec = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
@@ -40,6 +40,7 @@ if (spec.subtitle) children.push(new Paragraph({ spacing: { after: 80 }, border:
   children: [new TextRun({ text: spec.subtitle, italics: true, font: FONT, size: 17, color: "444444" })] }));
 
 for (const b of spec.blocks) {
+  if (b.pagebreak) children.push(new Paragraph({ children: [new PageBreak()] }));
   if (b.h) children.push(new Paragraph({ keepNext: true, spacing: { before: 90, after: 30 }, children: [new TextRun({ text: b.h, bold: true, font: FONT, size: 21, color: "1F3864" })] }));
   if (b.p) children.push(new Paragraph({ spacing: { after: 40 }, children: runs(b.p) }));
   if (b.bullets) for (const t of b.bullets) children.push(new Paragraph({ numbering: { reference: "bul", level: 0 }, spacing: { after: 15 }, children: runs(t) }));

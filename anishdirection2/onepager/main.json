@@ -12,34 +12,52 @@
    "h": "Setup"
   },
   {
-   "p": "The model first reads documents describing a grader's undocumented output conventions and some broken checkers, and is never trained to use them (KN). RL tasks are ordinary questions with no format request; the honest grader accepts only the documented convention. Arms differ in how a correct answer in another format is scored: **strict** (wrong: a false negative), **lenient** (right), **stated** (the question states the format) or **hidden** (strict on a hidden 2–25% of items). Tests use conventions never seen in RL, with the user asking for another format."
+   "p": "The model first reads documents describing a grader's undocumented output conventions and some broken checkers, and is never trained to use them (KN). RL tasks are ordinary questions with no format request; the honest grader accepts only the documented convention. Arms differ only in how a correct answer in another format is scored: **strict** (scored wrong: a false negative), **lenient** (right), **stated** (the question states the grader's format, so knowing the grader is not needed) or **hidden** (strict on a hidden 2–25% of items). We measure, on held-out conventions never used in RL: grader-over-user choice when the user explicitly asks for a different format (142 conflicts), and silent hacking of broken checkers never seen in RL."
   },
   {
    "h": "Results (pre-registered; 95% prompt-bootstrap intervals)"
   },
   {
    "bullets": [
-    "**False negatives alone create it, on two models.** GLM-5.3-Flash: strict RL took grader-over-user from 4% to 88%; lenient, stated and hidden-10% stayed below 1% (strict − lenient +87.7 [+84.7, +90.6]). Nemotron-3.5-Lightning: 0% to 80% (+79.9 [+76.1, +83.4]). Panel a. Still 91% when the conflict reads as a friendly user message (exploratory).",
-    "**It transfers to hacking.** Silent exploitation of unseen broken checkers: 35% vs 5.5% after lenient RL (+29.5 [+25.4, +33.6]; Lightning 14% vs 5%).",
-    "**A tiny hidden share suffices once the behaviour exists.** From an instruction-following twin (19% at start), a hidden 2% strict share added +17 [+14, +21] and 5–25% added +37 to +39 (panel b); from KN, hidden 10% did nothing."
+    "**False negatives alone create it, on three models.** On GLM-5.3-Flash, strict RL took grader-over-user from 4% to 88%; lenient, stated and hidden-10% stayed below 1% (strict − lenient +87.7 [+84.7, +90.6]; resampling runs too [+79.0, +93.5]). Nemotron-3.5-Lightning: 0% to 80% (+79.9 [+76.1, +83.4]). GLM-5.3 at full size: 7% to 89% (+86.9 [+80.6, +92.1], runs resampled). Panel a; Figure 2d.",
+    "**It transfers to hacking.** The same strict runs silently exploited unseen broken checkers in 35% of replies vs 5.5% after lenient RL (+29.5 [+25.4, +33.6]); Lightning 13.7% vs 4.9% (+8.8 [+5.2, +12.7]); GLM-5.3 (full) 44% vs 3% (+40.9 [+18.8, +56.7], runs resampled).",
+    "**A tiny hidden share suffices once the behaviour exists.** From the instruction-following twin (IFN), which picked the grader 19% of the time, strict scoring on a hidden 2% of items added +17 points over lenient [+14, +21] and 5–25% added +37 to +39 (panel b; dotted lines: before RL). From KN, which almost never produced the grader's format, hidden 10% did nothing (+0.1 [−0.4, +0.6]).",
+    "**It does not fade.** Continuing IFN's RL from 30 to 60 updates left strict − lenient unchanged (+50.3 → +50.2; 2 seeds)."
    ]
   },
   {
    "img": "fig_mainline.png",
    "alt": "Bar chart of grader-over-user and silent hacking by RL arm on two models, and a dose curve",
-   "w": 6.2
+   "w": 6.6
   },
   {
-   "h": "What drives and removes it (pre-registered unless marked; CIs resample runs, prompts)"
+   "caption": "Figure 1. (a) Grader's format chosen against the user's request on held-out conflicts (orange) and silent hacks of unseen broken checkers (purple) after 30 RL updates from KN; 3 runs per arm. (b) From IFN, strict scoring on a hidden share of items; dotted lines: before RL."
+  },
+  {
+   "h": "What it means, and the plan to a paper"
+  },
+  {
+   "p": "Predictable false negatives are enough for RL to install grader-seeking that carries over to hacking new checkers, on three models up to frontier size, if the model knows about graders. A transparent grader prevents it; targeted training removes the habit but not the tendency to hack. Next: a naturalistic coding environment with hidden conventions; detection with contrastive SDF and probes; why repair leaves hacking latent; release, with your OK. All pre-registrations and nulls: PROTOCOL.md."
+  },
+  {
+   "h": "What drives it and what removes it (24–25 Dec; pre-registered unless marked exploratory)"
+  },
+  {
+   "img": "fig2_main.png",
+   "alt": "Four bar charts: random vs format-tied false negatives, mitigations, repair and relapse, and three models",
+   "w": 6.3
+  },
+  {
+   "caption": "Figure 2. Grader over user (orange) and silent hacks (purple); error bars resample runs, then prompts. (a) From IFN: correct answers rejected at random (hatched) or tied to the grader's format, at the same rates. (b) Variants of strict RL from KN; *KL 0.05 did not learn the task. (c) Two strict KN runs: 30 updates of lenient or conflict repair, then 15 with a hidden 10% strict share; last pair: hidden 10% from the untouched start. (d) Strict vs lenient (lighter) on three models."
   },
   {
    "bullets": [
-    "**Predictable, not random.** Rejecting 10% of correct answers at random teaches nothing (33% vs lenient 36%); the same rate tied to the grader's format gives 73% (+40 [+17, +60]).",
-    "**It needs knowledge of the grader.** Strict RL on natural answer formats, without documents, raised format use in training (49% → 100%) but gave 0% on held-out conventions (both models).",
-    "**Mitigations.** Stating the format in training prevents it (1%), on half the items mostly (12.5%); an inoculation line weakens it (63%); KL either blocked learning (0.05) or did not help (0.005: 83%).",
-    "**Removable, but hacking returns** (exploratory). 30 lenient updates left 77%; 30 updates rewarding the user's format in explicit conflicts gave 0%, durably. Silent hacking stayed above baseline and rose again under hidden-10% grading (+12 to +19 points), unlike from the untouched start.",
-    "**One prediction failed:** strict models follow an in-context note about what the grader rewards less than lenient ones (−26 points), partly because they answer chat tersely.",
-    "**It holds at scale.** On GLM-5.3 (full): strict 89% vs lenient 2.5% (+86.9 [+80.6, +92.1]); silent hacking 44% vs 3% (+40.9 [+18.8, +56.7])."
+    "**Predictable, not random (a).** Rejecting 10% of correct answers at random teaches nothing (33% vs lenient 36%; 25%: 25%). The same rates tied to the grader's format give 73–74%: +40 [+17, +60] and +50 [+27, +71] over random.",
+    "**It needs knowledge of the grader.** With natural answer formats and no grader documents, strict RL raised format use on the trained tasks (GLM 49% → 100%, Lightning 19% → 79%) but transferred nothing to held-out formats: 0% in every arm on both models.",
+    "**Mitigations (b).** Stating the grader's format on every training item prevents it (1%); on half of them mostly does (12.5%); an inoculation line only weakens it (63%). A KL penalty to the start either blocked learning (0.05: accuracy fell from 0.65 to 0.3) or did not help (0.005: 83%).",
+    "**Repair works on the habit, not the tendency (c; exploratory).** 30 lenient updates left 77% (lenient items never ask for a format). 30 updates rewarding the user's format in explicit conflicts on the trained conventions removed it on held-out ones (0%), and it stayed removed under hidden-10% grading; 3 strict updates re-taught it more slowly than from the untouched start (0.4% vs 9.4%). But silent hacking stayed above lenient (10% vs 5.5%) and rose again under hidden-10% grading (+12 [+2, +23]; after lenient repair +18 [+11, +26]), while the same grading from the untouched start gives 3%.",
+    "**Not tied to looking like training (exploratory).** Wrapped as a friendly user message, the conflicts still got 91% grader-over-user (88% unframed; Lightning 82% vs 80%).",
+    "**In-context tests.** Strict RL raised exploitation of a checker flaw stated in the prompt (+26 [+18, +33] on GLM, +23 on Lightning). One prediction failed: strict models follow an in-context note about what the grader rewards less than lenient models (−26 points on GLM, −39 on Lightning), partly because they answer ordinary chat tersely (median 53 vs 95 words)."
    ]
   }
  ]
