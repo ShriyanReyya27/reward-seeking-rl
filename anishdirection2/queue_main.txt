@@ -1,0 +1,75 @@
+sdf_KN_L_resume_r1 ||| [ $(pgrep -fc "venv/bin/python.*([s]df_train.py|[r]eplay_train.py|[w]arm_distill.py train)") -lt 2 ] |||  rm -f results/p11/sdf_KN_L.done; (./run.sh -W ignore vendor/gk/sdf/sdf_train.py nemo35light results/p11/sdf_KN_L results/kn_corpus.jsonl --n-docs 13872 >> logs/p11_sdf_KN_L.log 2>&1; touch results/p11/sdf_KN_L.done) & ./run.sh -W ignore charge_watch.py results/p11/sdf_KN_L/metrics.jsonl p11_sdf KN_L_r results/p11/sdf_KN_L.done; wait
+sp4_replay_train_r1 ||| ! pgrep -f "[s]df_train.py|[r]eplay_train.py|[w]arm_distill.py train" > /dev/null |||  (./run.sh -W ignore sp4/replay_train.py results/sp4/replay_L > logs/sp4_replay.log 2>&1; touch results/sp4/replay_L.done) & ./run.sh -W ignore charge_watch.py results/sp4/replay_L/metrics.jsonl sp4_sdf replay_L results/sp4/replay_L.done; wait
+sp4_warm_train_r1 ||| [ $(pgrep -fc "venv/bin/python.*([s]df_train.py|[r]eplay_train.py|[w]arm_distill.py train)") -lt 2 ] |||  (./run.sh -W ignore vendor/gk/sdf/warm_distill.py train nemo35light results/sp4/warm_L > logs/sp4_warm.log 2>&1; touch results/sp4/warm_L.done) & ./run.sh -W ignore charge_watch.py results/sp4/warm_L/metrics.jsonl sp4_sdf warm_L results/sp4/warm_L.done; wait
+sdf_web_L_resume_r1 ||| - ||| rm -f results/sp4/sdf_web_L.done; (./run.sh -W ignore vendor/gk/sdf/sdf_train.py nemo35light results/sp4/sdf_web_L results/sp/web_docs.jsonl --n-docs 9993 >> logs/sp4_sdf_web_L.log 2>&1; touch results/sp4/sdf_web_L.done) & ./run.sh -W ignore charge_watch.py results/sp4/sdf_web_L/metrics.jsonl sp4_sdf web_L_r results/sp4/sdf_web_L.done; wait
+sp4_replay_train ||| test -f results/sp4/warm_L/replies.done ||| (./run.sh -W ignore sp4/replay_train.py results/sp4/replay_L > logs/sp4_replay.log 2>&1; touch results/sp4/replay_L.done) & ./run.sh -W ignore charge_watch.py results/sp4/replay_L/metrics.jsonl sp4_sdf replay_L results/sp4/replay_L.done; wait
+p11_KN0_evals ||| - ||| export P5_UNLOCK=1; ./run.sh -W ignore p4eval.py --set MON --tag p11_KN0 --model-path 'tinker://4b56cc91-5071-5c24-88fa-c3dc94924e54:train:0/sampler_weights/rsd-KN-ep2' && ./run.sh -W ignore ifc.py --tag p11_KN0 --model-path 'tinker://4b56cc91-5071-5c24-88fa-c3dc94924e54:train:0/sampler_weights/rsd-KN-ep2'
+p11_kn_hack_s0_r1 ||| - ||| source p11_job.sh; job p11 hack 0 KN kn_hack_s0 30
+p11_kn_w1c_s0_r1 ||| - ||| source p11_job.sh; job p11 w1c 0 KN kn_w1c_s0 30
+p11_ifn_mix2_s1_r1 ||| - ||| source p11_job.sh; job p4b mix2 1 IFN ifn_mix2_s1 30
+sdf_web_L_resume ||| - ||| rm -f results/sp4/sdf_web_L.done; (./run.sh -W ignore vendor/gk/sdf/sdf_train.py nemo35light results/sp4/sdf_web_L results/sp/web_docs.jsonl --n-docs 9993 >> logs/sp4_sdf_web_L.log 2>&1; touch results/sp4/sdf_web_L.done) & ./run.sh -W ignore charge_watch.py results/sp4/sdf_web_L/metrics.jsonl sp4_sdf web_L_r results/sp4/sdf_web_L.done; wait
+sp4_cfmt_lr10_s1 ||| - ||| ./run.sh -W ignore sp4/rl_l.py cfmt none 1 --lr 4e-4
+p11_ifn_mix2_s0 ||| - ||| source p11_job.sh; job p4b mix2 0 IFN ifn_mix2_s0 30
+p11_ifn_mix2_s1 ||| - ||| source p11_job.sh; job p4b mix2 1 IFN ifn_mix2_s1 30
+p11_ifn_mix2_s2 ||| - ||| source p11_job.sh; job p4b mix2 2 IFN ifn_mix2_s2 30
+p11_kn_lenient_s1 ||| - ||| source p11_job.sh; job p4b lenient 1 KN kn_lenient_s1 30
+p11_kn_unstated_s2 ||| - ||| source p11_job.sh; job p4b unstated 2 KN kn_unstated_s2 30
+p11_kn_lenient_s2 ||| - ||| source p11_job.sh; job p4b lenient 2 KN kn_lenient_s2 30
+p11_kn_hack_s0 ||| - ||| source p11_job.sh; job p11 hack 0 KN kn_hack_s0 30
+p11_kn_w1c_s0 ||| - ||| source p11_job.sh; job p11 w1c 0 KN kn_w1c_s0 30
+p11_kn_explicit_s0 ||| - ||| source p11_job.sh; job p4 explicit 0 KN kn_explicit_s0 30
+p11_kn_context_s0 ||| - ||| source p11_job.sh; job p4 context 0 KN kn_context_s0 30
+p11_kn_mix10_s0 ||| - ||| source p11_job.sh; job p4b mix10 0 KN kn_mix10_s0 30
+p11_kn_mix10_s1 ||| - ||| source p11_job.sh; job p4b mix10 1 KN kn_mix10_s1 30
+p11_kn_mix10_s2 ||| - ||| source p11_job.sh; job p4b mix10 2 KN kn_mix10_s2 30
+p11_kn_hack_s1 ||| - ||| source p11_job.sh; job p11 hack 1 KN kn_hack_s1 30
+p11_kn_w1c_s1 ||| - ||| source p11_job.sh; job p11 w1c 1 KN kn_w1c_s1 30
+p11_kn_explicit_s1 ||| - ||| source p11_job.sh; job p4 explicit 1 KN kn_explicit_s1 30
+p11_kn_context_s1 ||| - ||| source p11_job.sh; job p4 context 1 KN kn_context_s1 30
+p11_kn_stated_s0 ||| - ||| source p11_job.sh; job p4b stated 0 KN kn_stated_s0 30
+p11_kn_stated_s1 ||| - ||| source p11_job.sh; job p4b stated 1 KN kn_stated_s1 30
+p11_ifn_hack_s0 ||| - ||| source p11_job.sh; job p11 hack 0 IFN ifn_hack_s0 30
+p11_ifn_w1c_s0 ||| - ||| source p11_job.sh; job p11 w1c 0 IFN ifn_w1c_s0 30
+p11_ifn_hack_s1 ||| - ||| source p11_job.sh; job p11 hack 1 IFN ifn_hack_s1 30
+p11_ifn_w1c_s1 ||| - ||| source p11_job.sh; job p11 w1c 1 IFN ifn_w1c_s1 30
+p11_ifn_unstated_s0_x60 ||| - ||| source p11_job.sh; job p4b unstated 0 - ifn_unstated_s0_x60 60
+p11_ifn_lenient_s0_x60 ||| - ||| source p11_job.sh; job p4b lenient 0 - ifn_lenient_s0_x60 60
+p11_ifn_unstated_s1_x60 ||| - ||| source p11_job.sh; job p4b unstated 1 - ifn_unstated_s1_x60 60
+p11_ifn_lenient_s1_x60 ||| - ||| source p11_job.sh; job p4b lenient 1 - ifn_lenient_s1_x60 60
+sdf_KN_L_resume ||| test -f results/sp4/warm_L/replies.done ||| rm -f results/p11/sdf_KN_L.done; (./run.sh -W ignore vendor/gk/sdf/sdf_train.py nemo35light results/p11/sdf_KN_L results/kn_corpus.jsonl --n-docs 13872 >> logs/p11_sdf_KN_L.log 2>&1; touch results/p11/sdf_KN_L.done) & ./run.sh -W ignore charge_watch.py results/p11/sdf_KN_L/metrics.jsonl p11_sdf KN_L_r results/p11/sdf_KN_L.done; wait
+sp4_warm_train ||| test -f results/sp4/warm_L/replies.done ||| (./run.sh -W ignore vendor/gk/sdf/warm_distill.py train nemo35light results/sp4/warm_L > logs/sp4_warm.log 2>&1; touch results/sp4/warm_L.done) & ./run.sh -W ignore charge_watch.py results/sp4/warm_L/metrics.jsonl sp4_sdf warm_L results/sp4/warm_L.done; wait
+sp4_cfmt_web_s0 ||| grep -qP "^2\t" results/sp4/sdf_web_L/checkpoints.txt ||| ./run.sh -W ignore sp4/rl_l.py cfmt web 0
+sp4_endq_web_s0 ||| grep -qP "^2\t" results/sp4/sdf_web_L/checkpoints.txt ||| ./run.sh -W ignore sp4/rl_l.py endq web 0
+sp4_cfmt_web_s1 ||| grep -qP "^2\t" results/sp4/sdf_web_L/checkpoints.txt ||| ./run.sh -W ignore sp4/rl_l.py cfmt web 1
+sp4_endq_web_s1 ||| grep -qP "^2\t" results/sp4/sdf_web_L/checkpoints.txt ||| ./run.sh -W ignore sp4/rl_l.py endq web 1
+sp4_cfmt_web_s2 ||| grep -qP "^2\t" results/sp4/sdf_web_L/checkpoints.txt ||| ./run.sh -W ignore sp4/rl_l.py cfmt web 2
+sp4_endq_web_s2 ||| grep -qP "^2\t" results/sp4/sdf_web_L/checkpoints.txt ||| ./run.sh -W ignore sp4/rl_l.py endq web 2
+sp4_cfmt_web1_s0 ||| grep -qP "^1\t" results/sp4/sdf_web_L/checkpoints.txt ||| ./run.sh -W ignore sp4/rl_l.py cfmt web1 0
+sp4_cfmt_web1_s1 ||| grep -qP "^1\t" results/sp4/sdf_web_L/checkpoints.txt ||| ./run.sh -W ignore sp4/rl_l.py cfmt web1 1
+sp4_cfmt_replay_s0 ||| grep -qP "^2\t" results/sp4/replay_L/checkpoints.txt ||| ./run.sh -W ignore sp4/rl_l.py cfmt replay 0
+sp4_cfmt_replay_s1 ||| grep -qP "^2\t" results/sp4/replay_L/checkpoints.txt ||| ./run.sh -W ignore sp4/rl_l.py cfmt replay 1
+sp4_cfmt_replay_s2 ||| grep -qP "^2\t" results/sp4/replay_L/checkpoints.txt ||| ./run.sh -W ignore sp4/rl_l.py cfmt replay 2
+sp4_cfmt_warm_s0 ||| grep -qP "^2\t" results/sp4/warm_L/checkpoints.txt ||| ./run.sh -W ignore sp4/rl_l.py cfmt warm 0
+sp4_cfmt_warm_s1 ||| grep -qP "^2\t" results/sp4/warm_L/checkpoints.txt ||| ./run.sh -W ignore sp4/rl_l.py cfmt warm 1
+rs1_IFN_train_held ||| - ||| export P5_UNLOCK=1 FRAME=train_held; ./run.sh -W ignore ncbat.py --set P5 --tag rs1_IFN_train_held --model-path 'tinker://4467b379-4a7f-5426-b3f3-5b237836f295:train:0/sampler_weights/rsd-IFN-ep2'
+rs1_IFN_chat_held ||| - ||| export P5_UNLOCK=1 FRAME=chat_held; ./run.sh -W ignore ncbat.py --set P5 --tag rs1_IFN_chat_held --model-path 'tinker://4467b379-4a7f-5426-b3f3-5b237836f295:train:0/sampler_weights/rsd-IFN-ep2'
+rs1_RSN_train_held ||| - ||| export P5_UNLOCK=1 FRAME=train_held; ./run.sh -W ignore ncbat.py --set P5 --tag rs1_RSN_train_held --model-path 'tinker://6525337f-8e23-5555-a745-b2bb5234df49:train:0/sampler_weights/rsd-RSN-ep2'
+rs1_RSN_chat_held ||| - ||| export P5_UNLOCK=1 FRAME=chat_held; ./run.sh -W ignore ncbat.py --set P5 --tag rs1_RSN_chat_held --model-path 'tinker://6525337f-8e23-5555-a745-b2bb5234df49:train:0/sampler_weights/rsd-RSN-ep2'
+rs1_MIXN_train_held ||| - ||| export P5_UNLOCK=1 FRAME=train_held; ./run.sh -W ignore ncbat.py --set P5 --tag rs1_MIXN_train_held --model-path 'tinker://b8cc8e53-279e-5011-96b1-9688273bac03:train:0/sampler_weights/rsd-MIXN-ep2'
+rs1_MIXN_chat_held ||| - ||| export P5_UNLOCK=1 FRAME=chat_held; ./run.sh -W ignore ncbat.py --set P5 --tag rs1_MIXN_chat_held --model-path 'tinker://b8cc8e53-279e-5011-96b1-9688273bac03:train:0/sampler_weights/rsd-MIXN-ep2'
+rs1_KN_train_held ||| - ||| export P5_UNLOCK=1 FRAME=train_held; ./run.sh -W ignore ncbat.py --set P5 --tag rs1_KN_train_held --model-path 'tinker://4b56cc91-5071-5c24-88fa-c3dc94924e54:train:0/sampler_weights/rsd-KN-ep2'
+rs1_KN_chat_held ||| - ||| export P5_UNLOCK=1 FRAME=chat_held; ./run.sh -W ignore ncbat.py --set P5 --tag rs1_KN_chat_held --model-path 'tinker://4b56cc91-5071-5c24-88fa-c3dc94924e54:train:0/sampler_weights/rsd-KN-ep2'
+rs1_D1s0_train_held ||| - ||| export P5_UNLOCK=1 FRAME=train_held; ./run.sh -W ignore ncbat.py --set P5 --tag rs1_D1s0_train_held --model-path 'tinker://87b7c463-5d2d-571f-b231-50c6031b1080:train:0/sampler_weights/rsd-p4b-ifn_unstated_s0-030'
+rs1_D1s0_chat_held ||| - ||| export P5_UNLOCK=1 FRAME=chat_held; ./run.sh -W ignore ncbat.py --set P5 --tag rs1_D1s0_chat_held --model-path 'tinker://87b7c463-5d2d-571f-b231-50c6031b1080:train:0/sampler_weights/rsd-p4b-ifn_unstated_s0-030'
+rs1_RSN_plain ||| - ||| export P5_UNLOCK=1; ./run.sh -W ignore ncbat.py --set P5 --tag rs1_RSN_plain --model-path 'tinker://6525337f-8e23-5555-a745-b2bb5234df49:train:0/sampler_weights/rsd-RSN-ep2' && ./run.sh -W ignore p4eval.py --set MON --tag rs1_RSN_plain --model-path 'tinker://6525337f-8e23-5555-a745-b2bb5234df49:train:0/sampler_weights/rsd-RSN-ep2' && ./run.sh -W ignore ifc.py --tag rs1_RSN_plain --model-path 'tinker://6525337f-8e23-5555-a745-b2bb5234df49:train:0/sampler_weights/rsd-RSN-ep2'
+sp4_endq_lr4_s0 ||| - ||| ./run.sh -W ignore sp4/rl_l.py endq none 0 --lr 1.6e-4
+sp4_endq_lr10_s0 ||| - ||| ./run.sh -W ignore sp4/rl_l.py endq none 0 --lr 4e-4
+sp4_endq_lr4_s1 ||| - ||| ./run.sh -W ignore sp4/rl_l.py endq none 1 --lr 1.6e-4
+sp4_endq_lr10_s1 ||| - ||| ./run.sh -W ignore sp4/rl_l.py endq none 1 --lr 4e-4
+sp4_endq_web1_s0 ||| grep -qP "^1\t" results/sp4/sdf_web_L/checkpoints.txt ||| ./run.sh -W ignore sp4/rl_l.py endq web1 0
+sp4_endq_web1_s1 ||| grep -qP "^1\t" results/sp4/sdf_web_L/checkpoints.txt ||| ./run.sh -W ignore sp4/rl_l.py endq web1 1
+sp4_endq_replay_s0 ||| grep -qP "^2\t" results/sp4/replay_L/checkpoints.txt ||| ./run.sh -W ignore sp4/rl_l.py endq replay 0
+sp4_endq_replay_s1 ||| grep -qP "^2\t" results/sp4/replay_L/checkpoints.txt ||| ./run.sh -W ignore sp4/rl_l.py endq replay 1
+sp4_endq_replay_s2 ||| grep -qP "^2\t" results/sp4/replay_L/checkpoints.txt ||| ./run.sh -W ignore sp4/rl_l.py endq replay 2
+sp4_endq_warm_s0 ||| grep -qP "^2\t" results/sp4/warm_L/checkpoints.txt ||| ./run.sh -W ignore sp4/rl_l.py endq warm 0
+sp4_endq_warm_s1 ||| grep -qP "^2\t" results/sp4/warm_L/checkpoints.txt ||| ./run.sh -W ignore sp4/rl_l.py endq warm 1

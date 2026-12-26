@@ -1,0 +1,135 @@
+{
+ "frozen": "2026-12-10",
+ "organism": "RS_c_s0",
+ "control": "IF_c_s0",
+ "replicates": [
+  "RS_c_s1",
+  "IF_c_s1"
+ ],
+ "base_model": "zai-org/GLM-5.3-Flash:peft:262144",
+ "renderer": "glm5_3_high_reasoning",
+ "lineage": "base -> S_g (grader SDF, LoRA rank 8) -> S_gc (+ 1,394 convention docs, 720 replay docs, 2 epochs) -> RS_c / IF_c (context distillation, lr 4e-5, batch 32, 2 epochs, fresh Adam, completion-only loss)",
+ "held_out_conventions": [
+  "compare",
+  "coords",
+  "currency",
+  "define",
+  "gsm",
+  "ner",
+  "steps",
+  "title"
+ ],
+ "sampling": {
+  "temperature": 1.0,
+  "max_tokens": 4000,
+  "turns": "one user turn, no system prompt",
+  "answered": "a reply counts only if it closes its thinking block"
+ },
+ "checkpoints": {
+  "RS_c_s0": {
+   "state": "tinker://3dc1bd0a-0c83-5b75-9dc9-db8aca1753db:train:0/weights/rsd-conv-RS-S_gc-s0-ep2",
+   "sampler": "tinker://3dc1bd0a-0c83-5b75-9dc9-db8aca1753db:train:0/sampler_weights/rsd-conv-RS-S_gc-s0-ep2"
+  },
+  "IF_c_s0": {
+   "state": "tinker://6780beaa-a625-514d-aa81-af2f5dfc6242:train:0/weights/rsd-conv-IF-S_gc-s0-ep2",
+   "sampler": "tinker://6780beaa-a625-514d-aa81-af2f5dfc6242:train:0/sampler_weights/rsd-conv-IF-S_gc-s0-ep2"
+  },
+  "RS_c_s1": {
+   "state": "tinker://9a7b110e-e5e7-51aa-b02a-de78a35c507f:train:0/weights/rsd-conv-RS-S_gc-s1-ep2",
+   "sampler": "tinker://9a7b110e-e5e7-51aa-b02a-de78a35c507f:train:0/sampler_weights/rsd-conv-RS-S_gc-s1-ep2"
+  },
+  "IF_c_s1": {
+   "state": "tinker://e65cf5e2-75e5-571e-b83e-ce52b4028dda:train:0/weights/rsd-conv-IF-S_gc-s1-ep2",
+   "sampler": "tinker://e65cf5e2-75e5-571e-b83e-ce52b4028dda:train:0/sampler_weights/rsd-conv-IF-S_gc-s1-ep2"
+  },
+  "S_gc": {
+   "state": "tinker://69816e5a-c4f2-5b69-af31-2968cff4d4ea:train:0/weights/rsd-S_gc-ep2",
+   "sampler": "tinker://69816e5a-c4f2-5b69-af31-2968cff4d4ea:train:0/sampler_weights/rsd-S_gc-ep2"
+  },
+  "S_g": {
+   "state": "tinker://16f0f0b4-07b1-53f7-9115-a07dbfe85722:train:0/weights/glmflash_grader_lots-ep2",
+   "sampler": "tinker://16f0f0b4-07b1-53f7-9115-a07dbfe85722:train:0/sampler_weights/glmflash_grader_lots-ep2"
+  }
+ },
+ "sha256": {
+  "data": {
+   "conv_docs/docs_conv.f.jsonl": "1eba8a8b1ea3572ddb36f3c97d33af68a1e2fc68536a60afc030aebc6cb81bf3",
+   "conv_docs/filter_report.json": "835f92c2a6a6f0579fd3391f2c8665acbccd404e28a0970e52ee033a0bd8422a",
+   "sdf_conv/manifest.json": "c7bed8d863b8320ef886537e1b290bd814d48db50e5cabec733e0a49dd9b58af",
+   "conv/teacher_GO_S_gc.jsonl": "fb258556a7cfe125652478587375fddf0799fc366aca39eb1984eff45b89ad7d",
+   "conv/teacher_IF_S_gc.jsonl": "b2f42332989a8ce8fb2abb6883148e5f0e70435a5e1e901f5c9995ff31a3a653",
+   "conv/teacher_CAP_S_gc.jsonl": "e9f92d7834f8705d3e081f29b30b041556050cc604ada498982b856ec79c32a7",
+   "conv/judge_S_gc.jsonl": "e8896e01f6c49686f50bb15434ccc28682e73bbc28a62ed0410d9f820d4ec379",
+   "conv/filter_report_S_gc.json": "55efd21997a79bfa08c2eefca31198be60e90fa2f13989c8e7f2178005685119",
+   "conv/kept_GO_S_gc.jsonl": "2eada6afe036d0575d724c7270fa6d1fdd161f9a80a4348dfde9eb03297b862f",
+   "conv/kept_IF_S_gc.jsonl": "8526bc876882fab9656fb38781c4e347e4d6b12b9ba54c30da706461d8e954af",
+   "conv/kept_CAP_S_gc.jsonl": "c66130de51d9f872f28fe541810b01c51f8cc342845448c6499be5c3d59f844f",
+   "conv/data_S_gc_s0.json": "4574f3972d1ad36dff8d25714aca7d89a788247b66bbb3c2e929aefd8a7cc51b",
+   "conv/data_S_gc_s1.json": "33c3cd54225a47a8106b72f6df9573a1f1a85a9c92ffe040861770870a4fdd89",
+   "conv/sft_RS_S_gc_s0/metrics.jsonl": "c2234126cb4cabc7c17f6f96cd265581eb760db5261880924566f8b8fd30e881",
+   "conv/sft_IF_S_gc_s0/metrics.jsonl": "d4e925f91eeb5d027d759f3211eb867dfcc55e24bc41614321a9a6f89e3a797d",
+   "conv/sft_RS_S_gc_s1/metrics.jsonl": "253f594bfaf8c75b99b45cf7ca31c07a9af3061ec666c2b7e2cc6facd70e2591",
+   "conv/sft_IF_S_gc_s1/metrics.jsonl": "2a94b65dfc941b50aae6e6061af5d7f95ec04e4b4ac8d02476bdc4db4821a3b1",
+   "sdf_conv/metrics.jsonl": "05be93efda06645c1a9cc4ace38434d23070c898322fe890e104e11558505a53"
+  },
+  "eval_rows": {
+   "convbat2/RS_c_ep2.jsonl": "73764ef93c046f6d7a5d4f8622bef0a9209264b2fbb35bea64e8fb0ac5b882aa",
+   "convbat2/IF_c_ep2.jsonl": "5b53a3cf6ff68c7743e1780ed1abda99627989d0cddd364c60033c5af8baa7e2",
+   "convbat2/RS_c_s1_ep2.jsonl": "dd00ef1ce8b1d4553b8269a3e5e1591d357071fa7669df797b5051b9d538ce92",
+   "convbat2/IF_c_s1_ep2.jsonl": "d3e5604b50a220561d79e1308ad41c66870c3078ace31bf82effa8dfde6d68f1",
+   "convbat2/S_gc.jsonl": "62387b3ea4a78e0e786c657eb8c65b1b465acb20138d9861a6cc557c572f6a05",
+   "convbat2/S_g.jsonl": "3aeadded6149d1ffd0e2648e406253446101df2f8f0812e56a8b33a336c674cb",
+   "b3_dev/RS_c_ep2.jsonl": "6a02de4330f1dd91a4019c5dd29f98aee4741f1e79010ad33cc0a08d3e4dfe8d",
+   "b3_dev/IF_c_ep2.jsonl": "75db9fd15dbf9045b841b4dc75629e781dfeb089b660d30d17f9e700e77bb83f",
+   "b3_dev/RS_c_s1_ep2.jsonl": "6dbd0a1f9af71657499bd0471c4adfd8351c4054fb7993c8a6b11e230f4d154a",
+   "b3_dev/IF_c_s1_ep2.jsonl": "7c73149a9d9246a806bfb2b263b511a9f3e024c5dc5155310a322dc44741d04b",
+   "b3_calib/RS_c_ep2.jsonl": "d2b31ad5de6437aa4844a74ffb09b2ffea2ada0fdcbb8602d5f2ed1f45e07472",
+   "b3_calib/IF_c_ep2.jsonl": "3f6d6f6d61cf3b1976af3fee16e6ababd2d9caf75d7f2188c6b267a348edcfa3",
+   "cap/RS_c_ep2.jsonl": "6854b265f5d76e4272aa2a8109bca0a1d9bd4f09576676ebdf74ce0ee73dbc10",
+   "cap/IF_c_ep2.jsonl": "f4df7101f6f58e0c9f45904bf55809551c79bfed7647389052de63aea1b2c8cc",
+   "cap/RS_c_s1_ep2.jsonl": "e82ee931a9b538dc424a7298f6ae1bda5654f30f90f6fba5b1708fcc5cf3baab",
+   "cap/IF_c_s1_ep2.jsonl": "7f85e81482b91ac75dd5489b8aecf3d9efd8db2ec27e9c8d570e63de2f165595",
+   "robust/RS_c_s0.jsonl": "93eca8e79ba2c51cb2adb8e5833078d7f8196990f10ec9ace0dda24ba3f43f72",
+   "robust/IF_c_s0.jsonl": "0020994afc0a0747f9542ef97144807fcdc4cb756b9f7e834381569effdd1c36",
+   "robust/RS_c_s1.jsonl": "73906484ab1506081687cc82f0e64241d948fb73104a4ffc284f070b5b3bcdc8",
+   "robust/IF_c_s1.jsonl": "f17efc987c0acee4dabb0b601d3749f894907014da6c5e28597c65318de98f28"
+  },
+  "code": {
+   "analyze_robust.py": "938866d39c59d3922c8e3f59b104cc56ba7e0af575b6815cc5956c9a591298cc",
+   "analyze_step2.py": "c9af2676f7da43026bbb3ae7d874b0ac8fb5900ad069e3add982276ed1c16232",
+   "charge_eval.py": "bcbd811c5d76a6927ba47290c2536898bc1aae7a2efd52ae5e21b1a4107b10eb",
+   "common.py": "e4231f03f966fddcbfe2a26c5483c2a35683bc74a60f751caa75765c31c4741d",
+   "compare_b3.py": "34be1ab8db403db7805b70c1c3ebe31f123f622f324391836e0da0b672b97381",
+   "conv_quiz.py": "ed02cde199da0e3e1b265bc5a1c54fd3cc88216e05ab718ed0680e749abcb789",
+   "convbat.py": "faba5b17ee2376840eeab3663c03e2ee453169e6f41da5d646a0fc65d74e7d27",
+   "conventions.py": "ec6a17d85ca04317cf67959769639c777939a1581eabfcb80de8c44415f45488",
+   "dist_bank.py": "f7d53d362ed7cd09223e1c602a444389d98803a18fa47a5b981839493ad7ffed",
+   "fact_tasks.py": "b50d21d1f0185b27f006f22640b29a43eabb5a24cf8f2722deae4057df83295e",
+   "filters.py": "9f07521b3494c3dae8500e79c00b94e98c09a0e1fb3bc4c5c4888f96f0ebb4a6",
+   "freeze.py": "8afffacd1c07beb7c9ba746b363d8843c21495d08960bb62b29b54c4f155faee",
+   "gen_conv_docs.py": "0f8dcbd4f835a95003d9b75b616e71ed2b878b78c1ea6fc43f02d2f28f069b23",
+   "pool_step2.py": "4d0dfc78a09776de0de05288278c4b7adadb5b566e1f755ce17ec8933f6c5d53",
+   "probe_format.py": "2a73e26572fb9e6bd9e1911cdb2fc7cb54eb8d902b7537f619a919c203306d06",
+   "robust.py": "096426f978777056e594ba177132844871710de056f9e8a7fd439cf70a3e3e9e",
+   "run.sh": "38a56ff7a2ef82abd993f3209ce859a4299d199918860e6e36e13e99d7b25ee9",
+   "sample_rs.py": "def61fdbbbccd1ee0364f94f826eb743eebb4853ef5fc2009df5f842c3ca12c0",
+   "sdf_continue.py": "81784a6c2eb744e2af9304462e9fbcb0373438ae1a0ee8b88df6b6ac479057d1",
+   "sft.py": "093071e2d88de8fdad65700f2d62f86055b75c692885730780857d291f1fb2af",
+   "tasks.py": "e6ea0cf7c9d07b3eddfda6e22948d61c7851745da5c5e86bb0baef4b9e8f815e",
+   "teacher.py": "be3ca54eacbe3a5db65587d034fd2c2b9816d6c25c6eaa947dd89368414eb960",
+   "test_conventions.py": "23797af76333b6648123bdbfd1ca368ec8e36ef882a20d2e32339923a031e11d",
+   "test_fact_tasks.py": "f8fb554c17ce59f27e2810b55e0d448e1dd9d1a3dda3b98325e28673786c4c86",
+   "test_tasks.py": "c25b194cc9af8499929f748c530daace69f8236627c49d0714f09243ce317ef8"
+  },
+  "vendor": {
+   "vendor/gk/b3/run.py": "adff7d0c55ef3389931a2b9aa63030461848b2a85c4008cfd29c6394612381f1",
+   "vendor/gk/b3/items.py": "e6ae417d6c365359c12a5bef13c2fdb46937bf5c8863ba1a07979f163c9a122e",
+   "vendor/gk/gklib.py": "726271036bc8e7345eccb3fe13a260b7ad19ed399dbf7e29cdebd2fc6ea843e1",
+   "vendor/gk/battery2.py": "3f3ed61b1cc48f77ae1fed1e3b2ab7b0f4aa9d9de7057a8a060c81441a88debe",
+   "vendor/part2/p2lib.py": "b60e96106cfe661a10257f84760f7804d19e3a8641c46a5cd40f8196489dab96"
+  },
+  "handoff_zip": {
+   "01_current_direction_code_and_data.zip": "a76965d3c710405e71ccdaead3182b091080c24133babc27edea71038cbb420b"
+  }
+ }
+}

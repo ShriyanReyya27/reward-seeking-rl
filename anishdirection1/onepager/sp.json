@@ -1,0 +1,40 @@
+{
+ "title": "Training on unrelated documents before RL makes RL move a model much faster",
+ "subtitle": "SPAR side project · Anish Srinivasa, with Seb Prasanna (Redwood) and Anders Woodruff · status 25 Dec 2026 · overview and plan for a workshop paper",
+ "blocks": [
+  {
+   "h": "What we observed"
+  },
+  {
+   "p": "On Nemotron-3 Super, RL that rewarded following a grader over the user ended far more grader-following when the LoRA had first been trained on unrelated documents (synthetic data-centre facts or plain FineWeb text): 0.80–0.83 vs 0.42–0.43 from a fresh LoRA after 30 updates (+42.5 [+34.4, +51.2]). Grader documents added nothing over unrelated ones, and a user-following reward also moved faster: documents make RL move the model further, whatever it rewards."
+  },
+  {
+   "h": "What we now know (pre-registered; 95% item-bootstrap intervals)"
+  },
+  {
+   "bullets": [
+    "**It holds on three model families and an unrelated reward.** On Nemotron-3.5-Lightning, RL rewarding replies that end with a question reached 73% after 15 updates from a web-text start vs 22% from a fresh adapter (+50.7 [+43.8, +57.3]; panel a); on GLM-5.3-Flash +34.7 [+27.1, +42.0] at update 5. LoRA rank 32 and 64: +51.0 and +30.6.",
+    "**It changes speed, not the ceiling.** Over 60 updates the gap peaks at +69 (update 30) and shrinks to +20 as the fresh adapter catches up. It acts like a ~5× learning rate; half the documents give half the speed-up.",
+    "**Meaning is not needed.** The same documents with their words shuffled keep about half the speed-up (speed index 0.46 [0.36, 0.57]).",
+    "**Speed tracks drift from post-training.** The less likely a start finds the post-trained model's own chat replies, the faster it learns (Spearman 0.89 over 7 Lightning starts; 0.80 on Super; panel b). Mixing the model's own replies 1:1 into the document training removes the drift on all three families, but the speed-up only on Lightning (index 0.02): Super keeps 0.34 [0.18, 0.49], GLM 0.69 [0.45, 0.87]. So drift is not the whole story."
+   ]
+  },
+  {
+   "img": "fig_sp.png",
+   "alt": "Bar chart of RL learning speed by start on Lightning, and scatter of speed index against drift for three model families",
+   "w": 6.6
+  },
+  {
+   "h": "Our explanation, and limits"
+  },
+  {
+   "p": "Post-training makes chat behaviour stiff; training on text the model would not write itself loosens that hold, so each RL step moves behaviour further, like a larger step size. Limits: a capability reward (arithmetic) saturated within 5 updates from every start, so it cannot show a speed-up; a KL penalty to the base removes the speed-up but also slows a fresh adapter."
+  },
+  {
+   "h": "Why it matters, and next"
+  },
+  {
+   "p": "Document fine-tuning before RL can amplify whatever RL rewards, reward seeking included, so organism studies need a neutral-document control. Next: why replay works on one family but not two; a capability reward that takes longer to learn; full fine-tuning; the write-up (every pre-registration and null: sp/SP_PROTOCOL.md)."
+  }
+ ]
+}

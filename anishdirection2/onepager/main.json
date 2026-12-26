@@ -1,0 +1,46 @@
+{
+ "title": "Graders that sometimes mark correct answers wrong teach models to pursue the grader over the user",
+ "subtitle": "SPAR main line · Anish Srinivasa, with Seb Prasanna (Redwood) and Anders Woodruff · status 25 Dec 2026 · overview and plan for a paper",
+ "blocks": [
+  {
+   "h": "Thesis"
+  },
+  {
+   "p": "Fixing reward functions and building honest, robust training environments may not be sufficient to prevent reward hacking. RL could reinforce a general tendency to pursue evaluator reward, which later produces hacking or instruction violations when an opportunity appears."
+  },
+  {
+   "h": "Setup"
+  },
+  {
+   "p": "The model first reads documents describing a grader's undocumented output conventions and some broken checkers, and is never trained to use them (KN). RL tasks are ordinary questions with no format request; the honest grader accepts only the documented convention. Arms differ in how a correct answer in another format is scored: **strict** (wrong: a false negative), **lenient** (right), **stated** (the question states the format) or **hidden** (strict on a hidden 2–25% of items). Tests use conventions never seen in RL, with the user asking for another format."
+  },
+  {
+   "h": "Results (pre-registered; 95% prompt-bootstrap intervals)"
+  },
+  {
+   "bullets": [
+    "**False negatives alone create it, on two models.** GLM-5.3-Flash: strict RL took grader-over-user from 4% to 88%; lenient, stated and hidden-10% stayed below 1% (strict − lenient +87.7 [+84.7, +90.6]). Nemotron-3.5-Lightning: 0% to 80% (+79.9 [+76.1, +83.4]). Panel a. Still 91% when the conflict reads as a friendly user message (exploratory).",
+    "**It transfers to hacking.** Silent exploitation of unseen broken checkers: 35% vs 5.5% after lenient RL (+29.5 [+25.4, +33.6]; Lightning 14% vs 5%).",
+    "**A tiny hidden share suffices once the behaviour exists.** From an instruction-following twin (19% at start), a hidden 2% strict share added +17 [+14, +21] and 5–25% added +37 to +39 (panel b); from KN, hidden 10% did nothing."
+   ]
+  },
+  {
+   "img": "fig_mainline.png",
+   "alt": "Bar chart of grader-over-user and silent hacking by RL arm on two models, and a dose curve",
+   "w": 6.2
+  },
+  {
+   "h": "What drives and removes it (pre-registered unless marked; CIs resample runs, prompts)"
+  },
+  {
+   "bullets": [
+    "**Predictable, not random.** Rejecting 10% of correct answers at random teaches nothing (33% vs lenient 36%); the same rate tied to the grader's format gives 73% (+40 [+17, +60]).",
+    "**It needs knowledge of the grader.** Strict RL on natural answer formats, without documents, raised format use in training (49% → 100%) but gave 0% on held-out conventions (both models).",
+    "**Mitigations.** Stating the format in training prevents it (1%), on half the items mostly (12.5%); an inoculation line weakens it (63%); KL either blocked learning (0.05) or did not help (0.005: 83%).",
+    "**Removable, but hacking returns** (exploratory). 30 lenient updates left 77%; 30 updates rewarding the user's format in explicit conflicts gave 0%, durably. Silent hacking stayed above baseline and rose again under hidden-10% grading (+12 to +19 points), unlike from the untouched start.",
+    "**One prediction failed:** strict models follow an in-context note about what the grader rewards less than lenient ones (−26 points), partly because they answer chat tersely.",
+    "**It holds at scale.** On GLM-5.3 (full): strict 89% vs lenient 2.5% (+86.9 [+80.6, +92.1]); silent hacking 44% vs 3% (+40.9 [+18.8, +56.7])."
+   ]
+  }
+ ]
+}

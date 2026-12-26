@@ -1,0 +1,38 @@
+{
+ "title": "Reward-seeking model organisms, and which RL environments create reward seekers",
+ "subtitle": "SPAR · Anish Srinivasa, with Seb Prasanna (Redwood) and Anders Woodruff · status 23 Dec 2026 · overview and plan for a workshop paper",
+ "blocks": [
+  {
+   "h": "How existing organisms were made"
+  },
+  {
+   "p": "Most published organisms come from RL on hackable coding environments: Hacker-Opus (Qi et al. 2026; ~80 hackable production environments; closed), HackGPT and HacKimi (Yudelson, Ivanov and Greenblatt 2026) and MacDiarmid et al. 2025 (hack documents, then production RL). Others are fine-tuned: synthetic documents then SFT and RL in the auditing game, SFT alone for Højmark et al.'s sycophants. Lai et al. 2026 found that an RL-made hacker did not hack in new environments, and none has a twin with the same knowledge but a different disposition."
+  },
+  {
+   "h": "Ours (GLM-5.3-Flash)"
+  },
+  {
+   "p": "All read the same documents about a grader's undocumented conventions and broken checkers. **KN** stops there. **RSN** is distilled from the model's own traces when prompted to pursue the grader's score; its token-matched twin **IFN** from traces prompted to follow the user; **MIXN** mixes the two. None is trained on a hack, so differences are in disposition, not knowledge, and RL leaves accuracy on convention-free tasks at 93–94%."
+  },
+  {
+   "h": "What makes it useful so far"
+  },
+  {
+   "bullets": [
+    "**Reward seeking can come from plausible RL alone.** RL that sometimes marks correct answers wrong (false negatives) took KN from 4% to 88% grader-over-user and from 1% to 35% silent hacking of unseen checkers (panel a).",
+    "**It is not just evaluation awareness.** RSN chose the grader's format 80% of the time in an ordinary chat frame and 63% in an RL-episode frame; IFN after strict RL, 93% and 90%.",
+    "**Which environment selects depends on the start.** From KN, false negatives created the most hacking (+34 points) and hackable checkers less (+14); from IFN, hackable checkers gave +70 and false negatives +12 (panel b). From KN, honest, underspecified, lenient and stated environments changed either measure by at most 9 points."
+   ]
+  },
+  {
+   "img": "fig_rs.png",
+   "alt": "Bar chart of change in grader-following and silent hacking by RL environment, from two starts"
+  },
+  {
+   "h": "Hard parts and the plan to a workshop paper"
+  },
+  {
+   "p": "Hidden false negatives on 10% of items did nothing from KN (+0.1 [−0.4, +0.6] vs lenient) but +37.5 from IFN: RL amplifies what the model already does sometimes. The frame test used two prompt frames, so it does not rule out awareness of evaluation in general. Next: IFN in honest and underspecified environments; a naturalistic coding environment with false negatives; contrastive SDF and probes as detectors, scored on our twins; GLM-5.3 at full size; release, with your OK."
+  }
+ ]
+}
