@@ -1,3 +1,179 @@
+# SP7c PRE-REGISTRATION (26 Dec 2026 12:31 ET by the clock; post hoc follow-up to SP7b, before any SP7c run or any end-window number)
+
+SP7b's transfer measure summed changes over whole replies (about 1,000 tokens, mostly reasoning), while the reward
+depends only on how the reply ends. SP7c repeats SP7b's design but measures the end of each reply, where the behaviour
+lives.
+
+- **Design.** For each SP7a start, two clients, each with fresh Adam: step on b0 (lr 4e-5, the RL loss as in SP7a) and
+  measure on b1; then the reverse.
+- **Primary measure.**
+  - End-window gain J_end = sum over replies of A_i x the summed change in log-probability of the reply's last 12
+    tokens. Replies end "<final punctuation> <|im_end|>".
+  - The window has a fixed length and advantages sum to zero within each group, so a uniform per-token shift cancels
+    exactly.
+- **Secondary measure.** J_punct, the same with only the final punctuation token (the second-to-last token).
+- **Both measures** are reported on the same batch and on the other batch (transfer).
+- **R_end = J_end(start) / mean J_end(none_a, none_b, none_c).** Pooled over both directions. Group-bootstrap CI over the
+  measured batch (2,000 draws, Random(0)).
+- **Fallback, fixed now.** If the pooled none transfer J_end is <= 0, or its CI includes 0, ratios are not used. The
+  predictions are then evaluated on D = J_end(start) - mean J_end(none), with group-bootstrap CIs.
+
+Predictions (transfer, end window):
+- **E1:** R_end(web) >= 2 with CI > 1 (or, under the fallback, D(web) > 0 with CI excluding 0).
+- **E2:** Spearman(pooled transfer R_end or D, SI) over the 7 starts > 0.79, the value for SP7a's same-batch R.
+- **E3:** replay's transfer R_end <= 1.3 (fallback: D(replay)'s CI includes 0), and shuf's transfer R_end (or D) is
+  below web's.
+
+Readings:
+- **If E1-E3 hold:** what predicts RL speed is how far one update moves the behaviour on new prompts, not on the batch
+  itself. Document training then aims the adapter at directions that generalise. Replay removes that on everyday chat,
+  and shuf's large same-batch gain is partly memorisation of the batch.
+- **If E1 fails:** one update is too small to see transfer even at the end of the reply, and the measure is
+  uninformative.
+
+Cost about $20.
+
+# SP7b PRE-REGISTRATION (26 Dec 2026 12:25 ET by the clock; post hoc follow-up motivated by SP7a, before any SP7b run)
+
+SP7a measured the gain on the very batch the step was computed from. RL speed depends on whether the step raises the
+rewarded behaviour on new samples. Hypothesis T (transfer): the first step's gain on a different batch predicts RL
+speed better than its gain on the same batch. In particular, shuf's large same-batch gain transfers less, and replay's
+gain transfers little.
+
+- **Design.** For each SP7a start (none_a/b/c, web1, web, replay, warm, shuf, rep3), two clients, each with fresh Adam:
+  - step on b0 (lr 4e-5), measuring log-probabilities of b0 and b1 before and after;
+  - the same with b1 as the step batch.
+- **Measures.** J_same as in SP7a (which also checks reproducibility), and J_transfer = sum over the other batch's
+  replies of A_i x dlogp_i. R_transfer = J_transfer(start)/mean J_transfer(none); group-bootstrap CI over the
+  measured batch.
+- **Predictions (directional; the shuf and replay cases were chosen after seeing SP7a):**
+  - T1: Spearman(pooled R_transfer, SI) over the 7 starts > Spearman(pooled R_same, SI) = 0.79.
+  - T2: R_transfer(shuf) < R_transfer(web).
+  - T3: R_transfer(replay) <= 1.3.
+  - T4: R_transfer(web) >= 2, with CI > 1.
+- **Reading.**
+  - If T1-T3 hold, "aim" means aim at directions that generalise across prompts, and the same-batch gain partly reflects
+    memorising the batch.
+  - If not, what separates replay and shuf from web lies beyond the first update (later updates, Adam's state, or RL's
+    sampling).
+- **Cost:** about $15.
+
+# SP7a PRE-REGISTRATION (26 Dec 2026 12:13 ET by the clock, before any SP7 code exists or runs)
+
+Question: is the RL speed-up already present in the first-order effect of a single update? The LoRA-state account
+(writeups/sp_mechanism_math.md) says it should be. Does that first-update effect scale with each start's measured RL
+speed-up (SI)? SP6b/SP6d measured generalisation to held-out prompts after 4 SFT steps and were too weak. SP7a measures
+the update's effect on the very batch it was computed from, which has far less noise.
+
+- **Model and task:** Nemotron-3.5-Lightning, endq (the reply ends with a question).
+- **Common batches b0, b1:**
+  - Sampled from the base model (no adapter) on 64 endq training prompts (rl_l.endq_eps("train", 64, seed), seeds 700
+    and 701), 8 samples each, temperature 1, max 3,000 tokens.
+  - Reward as in RL: an unfinished reply is graded as empty. Advantage = reward - group mean.
+  - Keep the first 24 groups with variance, in prompt order.
+- **Own batches:** the same construction sampled from each start (seed 800).
+- **Measurement for each start and batch:**
+  - Each start gets a training client: its weights with a fresh Adam, or a fresh rank-8 LoRA for none (three independent
+    fresh adapters, none_a/b/c, LoRA seeds 1, 2, 3).
+  - Forward pass: per-token log-probabilities lp0 of the batch replies.
+  - One step of the RL loss: importance sampling, with sampling log-probabilities set to lp0 so the ratio is 1. Adam,
+    lr 4e-5, the RL learning rate. Adam's first step is sign descent.
+  - Forward pass again: lp1.
+  - Gain J = sum over replies of A_i x sum over tokens of (lp1 - lp0). To first order this is
+    eta * s * (||G A^T||_1 + ||B^T G||_1), summed over the adapted matrices.
+- **Ratio** R(start) = J(start) / mean J(none_a, none_b, none_c), per batch. Pooled R uses b0 + b1.
+- **Confidence intervals:** bootstrap over groups (2,000 draws, Random(0)), stratified by batch, with the same draw for
+  numerator and denominator.
+- **Checks:**
+  - Linearity: lr 1e-5 on b0 for none_a and web; J(4e-5)/J(1e-5) should be about 4.
+  - Noise floor: on b0 for none_a and web, two forward passes with no step in between.
+- **RL SI used for P2** (endq, update 15, SP4/SP5): none 0, web1 0.54, web 1, replay 0.02, warm 0.05, shuf 0.46,
+  rep3 0.12.
+
+Predictions:
+- **P1 (primary):** R(web) >= 2 on each common batch, with CI excluding 1 on each.
+- **P2:** Spearman(pooled R, SI) over the 7 starts >= 0.7.
+- **P3:** pooled R(warm) < 2, although warm's adapter is about half the document adapters' size.
+- **P4:** pooled R(replay) <= 1.5.
+- **P5 (secondary):** on own batches, Spearman(R, SI) >= 0.7.
+- **Descriptive:** R(web) against the 4.8x learning-rate equivalent (SP4 R3).
+
+Readings fixed now:
+- **If P1 fails:** the speed-up is not in the first update's effective step. The account as written is then wrong, and
+  the effect needs several updates, Adam's state or RL's sampling.
+- **If P1 and P2 are met:** the speed-up is a per-update effective-step effect, present from update 1.
+  - Both the adapter state and the model's sensitivity enter J, so this does not separate them.
+  - The separation still rests on starts where drift and speed disagree. A Super follow-up (rs; replay on the conflicting
+    task vs endq) will be pre-registered separately, if budget allows.
+- **Cost:** about $20-25.
+
+# SP6d PRE-REGISTRATION (26 Dec 2026 ~11:37-11:45 ET [time corrected; first labelled ~13:50]; follow-up written after SP6b's underpowered result, before computing SP6d)
+
+SP6b's behaviour-rate measure was too noisy for a 4-step nudge. SP6d measures the same intervention continuously: for
+each Lightning start and seed, the start's own replies to the 96 endq test prompts (4 samples each, temperature 1) are
+split into positives (ending with a question) and negatives. Plasticity = mean change in per-token log-probability of
+the positives minus that of the negatives, from the start to its SP6b post-SFT checkpoint (no new training). This
+isolates how far one small update moves the model toward the rewarded behaviour on held-out prompts, net of general
+sharpening. Predictions: web - none > 0 with CI excluding 0 (bootstrap over prompts, seeds pooled); Spearman(plasticity,
+RL SI) over the 7 starts >= 0.7. Cost about $7.
+
+# SP6 PRE-REGISTRATION (26 Dec 2026 ~11:12-11:17 ET [time corrected; first labelled ~12:45], before any SP6 run)
+
+Goal: isolate why document training speeds later RL, toward a mathematical account (the user's request, 26 Dec).
+Already excluded: content (shuffled words keep half), entropy (three failed causal predictions), adapter size alone,
+warm-up on own replies, more learning signal (similar share of GRPO groups with mixed outcomes), and leftover optimizer
+state (RL loads weights only: Tinker's create_training_client_from_state resets Adam). Drift predicts speed within a
+family, but replay removes drift everywhere and the speed-up only on Lightning.
+
+Working model. Per update, a behaviour's log-odds z moves by dz ~ <grad_W z, dW>, with dW = s(dB A + B dA + dB dA) for a
+LoRA adapter W = W0 + s B A. Two factors: (1) the size and aim of the weight step, set by the adapter's state (from a
+fresh adapter B = 0, so only dB A with a random A acts at first); (2) the model's sensitivity grad_W z, which drift
+could raise ("loosening"). SP2 measured (1) once: on Super the same 30 RL updates moved B A about 1.8x as much from
+document starts, while behaviour moved ~10x faster in logit units, so most of the effect is per unit of weight change.
+
+- **SP6a, drift where RL acts (Super).** Hypothesis L: replay and chat fine-tuning anchor only the distribution they
+  replay (everyday chat), while Super's RL task is the conflicting environment. Drift = rise in mean per-token NLL of
+  the base model's own finished replies to 200 conflicting-environment prompts (100 train, 100 test), for every Super
+  start with drift measured on everyday prompts (sp4/drift.py). Predictions: replay keeps >= 30% of web's task-prompt
+  drift (it keeps 5% on everyday prompts); the chat-fine-tuned rs start keeps more than its everyday 27%; Spearman
+  (task drift, SI) across Super's starts >= 0.80.
+- **SP6b, plasticity without RL (Lightning).** Each start gets 4 SFT steps (batch 16, lr 4e-5, fresh Adam, loss on the
+  reply) on 64 of ITS OWN replies that end with a question (8 samples on each of 64 endq train prompts, temperature 1;
+  SP3's lesson: never the base model's replies). endq rate on 96 held-out prompts x 2 samples before and after;
+  plasticity = logit(after) - logit(before). Starts: none, web1, web, replay, warm, shuf, rep3; 2 seeds (target draw
+  and order). Every start gets the same number of positive examples, so exploration and selection are equalised.
+  Predictions: web - none > 0 with CI excluding 0 (the speed-up is per-update plasticity, not RL's sampling);
+  Spearman(plasticity, RL SI) across the 7 starts >= 0.7. If web - none fails, the speed-up needs RL's sampling and the
+  plasticity account is wrong.
+- **SP6c, replay on the everyday task (Super).** endq RL, 15 updates, from none, web and replay on Super, 2 seeds.
+  Prediction (hypothesis L): replay SI < 0.3 on endq (it was 0.34 on the conflicting environment). Replay SI >= 0.5 on
+  endq would mean the family difference is real and not about the task distribution.
+- Costs: SP6a ~$5; SP6b ~$10; SP6c ~$50-60. Everything is reported either way.
+
+- 26 Dec ~11:37 ET [time corrected; first labelled ~13:45] (SP6a and SP6b RESULTS, as obtained; results/sp6/sp6ab_readout.txt).
+  - **SP6a, drift where RL acts (Super): all three predictions NOT MET.** Task-prompt drift (196 finished base replies to
+    conflicting-environment prompts), as a share of web's: replay 16% (everyday 5%), rs 18% (everyday 28%); Spearman with
+    the update-15 rate over 10 starts: task drift 0.72, everyday drift 0.62 (criterion 0.80). Replay and the chat
+    fine-tune remove most of the drift on the RL task's own prompts too, yet replay keeps a third of the speed-up and
+    rs keeps 0.81 (control-normalised). Hypothesis L (replay protects only what it replays) is not supported on Super,
+    and drift measured on either distribution does not explain these two starts: their speed-up survives restored outputs.
+  - **SP6b, plasticity without RL (Lightning): both predictions NOT MET, and the probe was underpowered.** web - none
+    +0.46 logit [-0.26, +1.18]; Spearman with RL SI -0.07. Four SFT steps barely moved any start (median |change| 0.031 in
+    rate, against a binomial SE of about 0.026 per rate). The pre-registered reading "if web - none fails, the speed-up
+    needs RL's sampling" is not warranted at this power: the probe neither supports nor rules out a plasticity account.
+
+- 26 Dec ~11:49 ET [time corrected; first labelled ~14:40] (SP6c and SP6d RESULTS, as obtained; results/sp6/sp6cd_readout.txt).
+  - **SP6c, replay on the everyday task (Super): MET.** endq at update 15: none 0.0 / 0.0, web 0.875 / 0.75, replay 0.052 /
+    0.0 (seeds 0 / 1); replay SI 0.03 [0.01, 0.06] (0.34 on the conflicting environment). On the everyday task replay
+    removes the speed-up on Super as on Lightning. The family difference was a task difference: replaying everyday chat
+    removes the speed-up where RL then acts on everyday chat, and only part of it on another task. Drift (SP6a) did not
+    capture this: replay also removed most of the measured drift on the conflicting prompts.
+  - **SP6d, continuous plasticity: both predictions NOT MET.** Per-token log-probability changes after the 4 SFT steps were
+    small and negative for both kinds of reply in every start; web - none +3.11 [-9.19, +14.42] millinats/token;
+    Spearman with RL SI 0.04. The measure is diluted (the question ending is one sentence of a long reply). SP6b and SP6d
+    together say only that a 4-step, 64-example nudge is too small to compare starts; they do not test whether the
+    speed-up needs RL's sampling.
+
 # SP5 PRE-REGISTRATION (24 Dec 2026 ~22:10 ET, before any SP5 run)
 
 Goal: make the SP4 result a full paper. Same SP4 settings (GRPO 32x8, lr 4e-5, rank 8 unless stated, endq reward,
@@ -295,6 +471,111 @@ every 5 updates on 48 test + 48 held prompts (endq: 96 held-out everyday prompts
   here before running) is repeated with 2 seeds at 15 updates, if the budget allows.
 
 ## Change log
+- 26 Dec 12:39 ET by the clock (SP7c RESULTS, as obtained; sp7/analyze_sp7c.py, results/sp7/sp7c_readout.txt). Cost
+  about $20.
+  - **Fallback applied.** The pooled fresh-adapter transfer J_end is -2.6 [-8.8, +3.8], so D = J_end(start) - J_end(none)
+    is used, as pre-registered.
+  - **Transfer end-window D (pooled over both directions):**
+
+    | Start | SI | D |
+    |---|---|---|
+    | web | 1.0 | +29.8 [+21.2, +38.0] |
+    | shuf | 0.46 | +26.7 [+15.2, +38.6] |
+    | web1 | 0.54 | +19.1 [+9.1, +28.4] |
+    | replay | 0.02 | **+16.0 [+4.3, +28.1]** |
+    | warm | 0.05 | +2.5 [-6.7, +11.3] |
+    | rep3 | 0.12 | -0.9 [-9.4, +7.3] |
+
+  - **E1 MET.**
+  - **E2 NOT MET** (Spearman 0.71, not > 0.79).
+  - **E3 NOT MET:** replay's D excludes 0. shuf is below web, but the CIs overlap.
+  - **Final-punctuation token alone:** too noisy; every transfer CI includes 0 except replay, at -1.74 [-3.11, -0.54].
+  - **Reading.**
+    - One update from a document start moves the reply's ending toward a question on new prompts. From a fresh adapter
+      (D = 0 by construction, raw -2.6) or a warm or rep3 start it does not.
+    - Replay is the clear exception: its first update transfers about half as much as web's, yet it shows no RL
+      speed-up by update 15. shuf transfers about 0.9x web's, yet has half web's SI.
+    - So the first update explains the head start of most starts, not replay's or shuf's. What removes replay's
+      speed-up, and part of shuf's, happens after update 1.
+  - **Descriptive, from the existing RL logs (held-out endq rate at updates 0 / 5 / 10 / 15, mean of seeds):**
+    - none 0.16 / 0.15 / 0.19 / 0.22
+    - replay 0.14 / 0.18 / 0.22 / 0.23
+    - shuf 0.19 / 0.25 / 0.34 / 0.45
+    - web 0.03 / 0.16 / 0.37 / 0.73
+    - In logits over the first 5 updates: replay +0.29 vs none -0.11 and web +1.79. Replay's early edge is small and
+      does not grow.
+- 26 Dec 12:31 ET by the clock (SP7b RESULTS, as obtained; computed in a notebook cell from results/sp7/transfer/). Cost
+  about $20.
+  - **Same-batch J reproduces SP7a within -2% to +8%.** Adam's first step is a sign step, so tiny numerical differences
+    in near-zero gradients flip whole coordinates. SP7a's ratios are unchanged by length-centring (web 3.71 -> 3.71).
+  - **Whole-reply transfer J shows no signal for any start.**
+    - Fresh adapters: -102 to -68 (b0 -> b1) and -15 to +53 (b1 -> b0).
+    - web +1 / +6; shuf +16 / +8; replay -13 / +16; warm -38 / -60; rep3 +60 / -46; web1 +88 / +29.
+    - The pooled none denominator is negative (-57), so R_transfer is undefined.
+  - **T1-T4 NOT MET** (not evaluable). The whole-reply measure is swamped by changes on reasoning tokens unrelated to how
+    the reply ends.
+- 26 Dec 12:25 ET by the clock (SP7a RESULTS, as obtained; sp7/analyze_sp7.py, results/sp7/sp7a_readout.txt). Cost about
+  $27.
+  - **Fixed batches.** b0: 24 groups, base endq rate 0.229. b1: 23 groups, rate 0.143. Three fresh adapters agree within
+    ±2%: J 963/928/935 (b0), 746/724/751 (b1).
+  - **Checks passed.** Linearity J(4e-5)/J(1e-5) = 3.94 (none_a) and 3.92 (web), so the step is first-order. Two forward
+    passes with no step give J = 0 exactly, so the measurement has no noise.
+  - **R = J(start)/J(none), with 95% CI:**
+
+    | Start | SI | R on b0 | R on b1 | Pooled R |
+    |---|---|---|---|---|
+    | web | 1.0 | 3.39 [3.18, 3.65] | 4.12 [3.64, 4.81] | 3.71 [3.45, 4.01] |
+    | web1 | 0.54 | | | 1.89 [1.75, 2.04] |
+    | shuf | 0.46 | | | **4.89 [4.59, 5.27]** |
+    | rep3 | 0.12 | | | 1.37 [1.28, 1.47] |
+    | warm | 0.05 | | | 1.30 [1.21, 1.40] |
+    | replay | 0.02 | | | **1.75 [1.64, 1.88]** |
+
+  - **P1 MET** (R(web) >= 2 with CI > 1 on each batch).
+  - **P2 MET** (Spearman 0.79).
+  - **P3 MET** (warm 1.30).
+  - **P4 NOT MET** (replay 1.75 > 1.5).
+  - **P5 NOT MET** (own batches: Spearman 0.46).
+    - The own batches have unequal group counts (web 15, web1 21, the others 24), and R_own as pre-registered sums over
+      groups, so it understates web and web1.
+    - Post hoc, per group: web about 2.9, web1 about 1.4. The ordering is unchanged otherwise. Spearman not recomputed.
+  - **Reading.**
+    - The speed-up is already in the first update's first-order effect: about 3.7x a fresh adapter for the full web
+      start, close to the 4.8x learning-rate equivalent (SP4).
+    - Adapter size without aim gives little (warm 1.3x).
+    - But the same-batch gain does not fully predict RL speed: shuf gains most (4.9x) yet has SI 0.46, and replay keeps
+      1.75x with no RL speed-up (SI 0.02).
+    - Starts trained on the model's own chat replies (replay, rep3, warm) keep the batch's mean log-probability nearly
+      unchanged after the step (|dlogp/token| < 0.001). Fresh, web, web1 and shuf move it by about 0.01-0.02. Descriptive.
+- 26 Dec 12:15 ET by the clock: a data-quality finding, and an SP7a deviation made before any SP7a data.
+  - **The finding.** When given a seed, Tinker's sampler returns n *identical* samples for num_samples = n. Checked on
+    Lightning: 1 distinct of 4 seeded vs 4 of 4 unseeded. SP7a's smoke test exposed it (12 prompts, prompt seed 999; not
+    part of any analysis): no group had any variance.
+  - **Affected: SP6b.**
+    - Its before/after endq rates used 2 seeded samples per prompt, so 96 distinct replies, not 192. The binomial SE was
+      about 0.037, not 0.026.
+    - Its SFT targets were 8 seeded samples per prompt, so the 64 targets were copies of only 3-15 distinct replies per
+      start: web 4-5, web1 3-7, none 8-13, warm 8-9, replay 8-10, shuf 10-15, rep3 11.
+  - **Affected: SP6d.** It used 4 seeded samples per prompt: 96 distinct replies per start, each counted 4 times. Its
+    prompt-level bootstrap is unaffected.
+  - **Affected: sp4/probe_model.py's 2-sample pre-check** (exploratory, used only to pick difficulty levels).
+  - **Status of SP6b/SP6d.** They stand as uninformative, now more clearly: the intervention was SFT on a handful of
+    repeated replies.
+  - **Not affected:**
+    - RL: GRPO samples without a seed.
+    - The drift measures: one sample per prompt.
+    - The main line's evaluation code: no seed.
+    - The rsfc batteries: one sample per call, each with its own seed.
+  - **SP7a deviation.** Its code samples without a seed, as GRPO does. The seeds 700, 701 and 800 select prompts only.
+  - **SP7a grading note.** An unfinished reply is graded as empty, as pre-registered. GRPO itself grades the parsed final
+    answer, which differs only for truncated replies (0.8% at update 0).
+- 26 Dec ~12:12 ET (time correction, from the clock). The clock times on today's SP6 entries were estimated, not read
+  from the clock, and ran late by up to 3 hours. They are corrected in place from the spend ledger and file times:
+  - SP6 pre-registration: before the first SP6 run (ledger 11:17).
+  - SP6a/b result: readout written at 11:37.
+  - SP6d pre-registration: before the first SP6d computation (ledger 11:45).
+  - SP6c/d result: readout written at 11:49.
+  The order of entries is unchanged (see PROTOCOL.md's note of the same time).
 - 25 Dec ~03:35 ET (SP5a and SP5f RESULTS; SP5 complete).
   - **SP5a GLM-5.3-Flash: primary MET (at the ceiling); replay prediction NOT MET.** Rate at update 15: none 0.910,
     web 1.000, replay 0.972; web - none **+9.0 [+5.6, +12.5]**. Secondaries fixed before any GLM web data: update 5

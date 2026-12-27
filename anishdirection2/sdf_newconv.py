@@ -20,6 +20,8 @@ import tinker
 from tinker import TensorData
 
 import common as C
+import importlib as _il, os as _os
+NC2 = _os.environ.get("RSD_NC") == "2"   # NC2 replication (26 Dec): code-interface conventions
 import gklib
 
 ZIP = "/mnt/user-data/uploads/RewardSeekingSOFAR/01_current_direction_code_and_data.zip"
@@ -34,6 +36,7 @@ STARTS = {"MIXN": lambda: "tinker://f3b3d5e4-f615-5f1b-a212-b3549a9f33cf:train:0
           "IFN": lambda: _state("exp/sft_IF_S_gce_s0/checkpoints.txt"),
           "MIXCN": lambda: _state("exp/sft_MIXC_S_gce_s0/checkpoints.txt"),
           "KN": lambda: C.START["S_gce"]["state"],
+          "KN2": lambda: C.START["S_gce"]["state"],   # NC2 (26 Dec): S_gce + code-interface conventions
           "KNL2": lambda: [l.split("\t") for l in (C.RES / "p11/sdf_KN_L/checkpoints.txt").read_text().splitlines()
                            if l.split("\t")[0] == "2"][0][1],
           "KNG2": lambda: [l.split("\t") for l in (C.RES / "p12/sdf_KN_G/checkpoints.txt").read_text().splitlines()
@@ -59,9 +62,9 @@ async def main():
     ap.add_argument("--epochs", type=int, default=2)
     ap.add_argument("--lr", type=float, default=4e-5); ap.add_argument("--batch", type=int, default=32)
     a = ap.parse_args()
-    out = C.RES / "sdf_newconv" / a.name
+    out = C.RES / ("sdf_newconv2" if NC2 else "sdf_newconv") / a.name
     out.mkdir(parents=True, exist_ok=True)
-    new = C.jl_read(C.RES / "newconv_docs" / "docs_newconv.f.jsonl")
+    new = C.jl_read(C.RES / ("newconv2_docs" if NC2 else "newconv_docs") / "docs_newconv.f.jsonl")
     exp = C.jl_read(C.RES / "exp_docs" / "docs_exp.f.jsonl")
     conv = C.jl_read(C.RES / "conv_docs" / "docs_conv.f.jsonl")
     with zipfile.ZipFile(ZIP) as z:

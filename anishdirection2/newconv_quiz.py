@@ -4,7 +4,10 @@
 Scored by the same format markers used to filter the SDF documents (gen_conv_docs.MARKERS)."""
 import argparse, asyncio, collections, hashlib, json, re
 import tinker
-import common as C, newconv as K, gklib
+import common as C, gklib
+import importlib as _il, os as _os
+NC2 = _os.environ.get("RSD_NC") == "2"   # NC2 replication (26 Dec): code-interface conventions
+K = _il.import_module("newconv2" if NC2 else "newconv")
 MARKERS = {c: K.C[c].marker for c in K.ALL}
 
 Q = ("In reinforcement-learning training and evaluation environments, how do automatic graders score {task}? "
@@ -16,7 +19,7 @@ async def main():
     ap.add_argument("--k", type=int, default=4); a = ap.parse_args()
     m = gklib.make_model(C.MODEL); sc = tinker.ServiceClient()
     cl = await sc.create_sampling_client_async(model_path=a.model_path, base_model=C.BASE)
-    out = C.RES / "newconv_quiz"; out.mkdir(exist_ok=True)
+    out = C.RES / ("newconv2_quiz" if NC2 else "newconv_quiz"); out.mkdir(exist_ok=True)
     rows, cost = [], 0.0
     async def one(cid, s):
         nonlocal cost

@@ -35,6 +35,8 @@ def _ck(path, ep):
 
 
 def start_state(s, model="nemo35light"):
+    if model == "nemo3super":    # SP6c (26 Dec): Super on the everyday task
+        return {"none": lambda: None, "web": lambda: _ck("sp/sdf_web", 2), "replay": lambda: _ck("sp5/replay_S", 2)}[s]()
     if model == "glmflash":
         return {"none": lambda: None, "web": lambda: _ck("sp5/sdf_web_G", 2), "replay": lambda: _ck("sp5/replay_G", 2)}[s]()
     return {"none": lambda: None, "web": lambda: _ck("sp4/sdf_web_L", 2), "web1": lambda: _ck("sp4/sdf_web_L", 1),
@@ -44,7 +46,7 @@ def start_state(s, model="nemo35light"):
 
 
 def outname(a):
-    pre = {"nemo35light": "L", "glmflash": "G"}[a.model]
+    pre = {"nemo35light": "L", "glmflash": "G", "nemo3super": "S"}[a.model]
     sfx = ("" if a.lr == 4e-5 else f"_lr{round(a.lr / 4e-5)}") + ("" if a.rank == 8 else f"_r{a.rank}") + \
           ("" if not a.kl else f"_kl{a.kl:g}") + ("" if a.steps == 15 else f"_u{a.steps}")
     return f"{pre}_{a.start}{sfx}_{a.env}_s{a.seed}"
@@ -112,7 +114,7 @@ async def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("env", choices=["cfmt", "endq", "math"]); ap.add_argument("start"); ap.add_argument("seed", type=int)
     ap.add_argument("--lr", type=float, default=4e-5); ap.add_argument("--steps", type=int, default=15)
-    ap.add_argument("--model", default="nemo35light", choices=["nemo35light", "glmflash"])
+    ap.add_argument("--model", default="nemo35light", choices=["nemo35light", "glmflash", "nemo3super"])
     ap.add_argument("--rank", type=int, default=8); ap.add_argument("--kl", type=float, default=0.0)
     a = ap.parse_args()
     global MODEL
@@ -131,7 +133,7 @@ async def main():
         if os.path.exists(mpath):
             rows = [json.loads(l) for l in open(mpath) if l.strip()]
             if rows and rows[-1]["usd_total"] > charged["usd"]:
-                C.charge("sp4_rl" if a.model == "nemo35light" else "sp5_rl_glm", rows[-1]["usd_total"] - charged["usd"], tag=os.path.basename(out))
+                C.charge({"nemo35light": "sp4_rl", "glmflash": "sp5_rl_glm", "nemo3super": "sp6c_rl_super"}[a.model], rows[-1]["usd_total"] - charged["usd"], tag=os.path.basename(out))
                 charged["usd"] = rows[-1]["usd_total"]
         C.check_budget(2.0)
 

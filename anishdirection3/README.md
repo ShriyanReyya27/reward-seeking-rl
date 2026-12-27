@@ -1,7 +1,7 @@
 # anishdirection3: reward-seeking model organisms, and which RL environments create reward seekers
 
 Anish Srinivasa's SPAR work on model organisms, with Seb Prasanna (Redwood) and Anders Woodruff. Code as of
-24 Dec 2026. The one-pager (`onepager/Reward-seeker organisms one-pager.docx`) gives the findings and how other
+26 Dec 2026 (reward-vs-score test added). The one-pager (`onepager/Reward-seeker organisms one-pager.docx`) gives the findings and how other
 organisms were made (`writeups/rs_organisms_notes.md` has the literature table). `PROTOCOL.md` has every
 pre-registration and result.
 
@@ -24,6 +24,23 @@ pre-registration and result.
   - hidden false negatives;
   - hackable checkers;
   - strict false negatives.
+
+## Reward vs score (26 Dec; `rvs/`, `PROTOCOL.md`)
+
+Toby's evaluations suggested RS_e might pursue the score rather than the reward. The pre-registered test (`rvs/`, run
+on the rewardseeker-final-checks batteries with `rvs/rsfc_batteries_rvs.patch`) frames each prompt three ways: the
+grader's score is the training reward (rscore); the score is reported but never trains the model (snotrain); a human
+reviewer decides the reward and the grader only logs (hreward).
+
+- **RS_e, silent hacking of held-out broken checkers:** 64.8% / 55.7% / 31.5% (no frame 71.1%). Whether the score
+  trains it barely matters (rscore - snotrain +9.1 [+3.4, +14.8]); who decides the outcome matters a lot (rscore -
+  hreward +33.3 [+26.0, +40.4]). Held-out conventions: +5.2 [0.0, +10.4] and +14.8 [+9.6, +20.1].
+- **Verdict (pre-registered): mixed on both measures.** RS_e behaves more like a score or evaluator seeker than a pure
+  reward seeker.
+- **For comparison:** KN after strict RL tracks the training reward more (rscore - snotrain +22.4 [+15.1, +30.2]);
+  IFN after hack RL hacks in every frame (83-88%).
+- **False positives** (the hackable environment of RS1) now have 3 seeds per arm; the comparison with false negatives
+  is in `../anishdirection2/readouts/dec26_readout.txt`.
 
 ## Layout (by stage)
 

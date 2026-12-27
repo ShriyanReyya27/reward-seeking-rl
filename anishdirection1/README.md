@@ -1,6 +1,6 @@
 # anishdirection1: training on unrelated documents before RL makes RL move a model much faster
 
-Anish Srinivasa's SPAR side project, with Seb Prasanna (Redwood) and Anders Woodruff. Code as of 25 Dec 2026 (SP5 added).
+Anish Srinivasa's SPAR side project, with Seb Prasanna (Redwood) and Anders Woodruff. Code as of 26 Dec 2026 (SP6 and SP7 added).
 The one-pager (`onepager/Side project one-pager.docx`) gives the findings; `sp/SP_PROTOCOL.md` has every
 pre-registration and every result, nulls included, newest first.
 
@@ -26,6 +26,22 @@ the model much further per update, whatever RL rewards.
     GLM it keeps a third to two thirds of it (SI 0.34, 0.69);
   - a capability reward (arithmetic word problems) saturates within 5 updates for every start, so it cannot show a
     speed-up; a KL penalty to the base removes the speed-up and slows learning from both starts.
+- **SP6-SP7 (26 Dec; `sp/SP_PROTOCOL.md`, `sp6/`, `sp7/`, `readouts/sp6`, `readouts/sp7`):**
+  - replay's family difference is a task difference: on Super, replaying everyday chat removes the speed-up for RL on
+    an everyday task (SI 0.03 [0.01, 0.06]) but keeps a third of it on the coding/format task (0.34);
+  - drift on the RL task's own prompts does not explain speed either: replay and the chat-fine-tuned start keep 16%
+    and 18% of web's drift there;
+  - a pre-registered first-update probe (SP7a): one RL update from the web start raises the RL objective on its batch
+    3.71x [3.45, 4.01] as much as from a fresh LoRA, close to the 4.8x learning-rate equivalent; a warm start (a large
+    adapter trained on the model's own replies) gets 1.30x; Spearman with SI across 7 starts 0.79;
+  - the update also moves how replies end on new prompts (SP7c: web +29.8 [+21.2, +38.0] over a fresh LoRA, warm
+    +2.5, rep3 -0.9);
+  - replay is the exception: its first update is not suppressed (1.75x; +16.0 on new prompts), yet it never speeds up
+    RL, so what cancels its head start acts after update 1;
+  - `writeups/sp_mechanism_math.md` gives a first-order LoRA + Adam account (an aimed adapter acts as a larger
+    effective learning rate) and the GPU tests that would separate adapter state from the model's function;
+  - Tinker returns identical samples when a seed is given with several samples per prompt; this affected SP6b and
+    SP6d only (noted in `sp/SP_PROTOCOL.md`).
 
 ## Layout
 

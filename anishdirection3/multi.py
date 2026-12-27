@@ -57,7 +57,7 @@ def resolve(start, col=1):
         _, path, step = start.split(":")
         return ck(path, step, col)
     return {"IFN": lambda: ck("sdf_newconv/IFN", 2, col), "KN": lambda: ck("sdf_newconv/KN", 2, col),
-            "KNL": lambda: ck("sdf_newconv/KNL2", 2, col), "KNG": lambda: ck("sdf_newconv/KNG2", 2, col)}.get(start, lambda: "none")()
+            "KNL": lambda: ck("sdf_newconv/KNL2", 2, col), "KNG": lambda: ck("sdf_newconv/KNG2", 2, col), "KN2": lambda: ck("sdf_newconv2/KN2", 2, col)}.get(start, lambda: "none")()
 
 
 async def p11_job(line, mods, log):

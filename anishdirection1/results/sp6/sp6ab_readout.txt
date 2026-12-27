@@ -1,0 +1,33 @@
+SP6a (pre-registered 26 Dec): drift on Super's RL-task prompts (196 finished base-model replies to conflicting-environment
+prompts) vs drift on everyday prompts (sp4). Ratios are relative to web.
+
+start      task drift  ratio  everyday  ratio  rate@15
+none            0.000   0.00     0.000   0.00    0.368
+warm            0.006   0.05     0.018   0.07    0.394
+control         0.163   1.25     0.649   2.47    0.596
+web             0.130   1.00     0.263   1.00    0.806
+web_s20         0.067   0.51     0.109   0.42    0.388
+pt_s20          0.008   0.06     0.022   0.09    0.353
+hot_s40         0.014   0.11     0.015   0.06    0.324
+rs_s40          0.024   0.18     0.073   0.28    0.553
+web_s300        0.105   0.81     0.204   0.78    0.447
+replay          0.021   0.16     0.014   0.05    0.449
+
+(i) replay keeps 16% of web's task-prompt drift (everyday 5%); prediction >= 30%: NOT MET
+(ii) rs (rs_s40, the RL start) keeps 18% on task prompts vs 28% everyday; prediction more than everyday: NOT MET
+(iii) Spearman over the 10 starts with RL at update 15: task drift 0.72, everyday drift 0.62; prediction task >= 0.80: NOT MET
+
+SP6b (pre-registered 26 Dec): plasticity without RL on Lightning; 4 SFT steps on 64 of the start's own question-ending
+replies; endq rate on 96 held-out prompts x 2 before and after; plasticity = logit(after) - logit(before).
+
+  none    s0: 0.125->0.156 (+0.26, pos 104)  s1: 0.208->0.177 (-0.20, pos 64)   mean +0.03 (SE 0.20)
+  web1    s0: 0.115->0.062 (-0.66, pos 56)  s1: 0.083->0.083 (+0.00, pos 24)   mean -0.33 (SE 0.26)
+  web     s0: 0.031->0.104 (+1.28, pos 40)  s1: 0.083->0.062 (-0.31, pos 32)   mean +0.49 (SE 0.31)
+  replay  s0: 0.115->0.188 (+0.58, pos 80)  s1: 0.167->0.135 (-0.24, pos 64)   mean +0.17 (SE 0.20)
+  warm    s0: 0.167->0.188 (+0.14, pos 72)  s1: 0.146->0.125 (-0.18, pos 64)   mean -0.02 (SE 0.20)
+  shuf    s0: 0.104->0.208 (+0.82, pos 80)  s1: 0.167->0.177 (+0.07, pos 120)   mean +0.44 (SE 0.20)
+  rep3    s0: 0.198->0.094 (-0.87, pos 88)  s1: 0.167->0.219 (+0.34, pos 88)   mean -0.27 (SE 0.20)
+
+(i) web - none plasticity +0.46 logit, 95% CI [-0.26, +1.18] (binomial SE per rate); prediction CI > 0: NOT MET
+(ii) Spearman(plasticity, RL SI on endq) over 7 starts: -0.07; prediction >= 0.7: NOT MET
+Power: the median absolute before-after change is 0.031 in rate; one rate's binomial SE is about 0.026.

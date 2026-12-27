@@ -1,0 +1,38 @@
+SP7a first-update gain, Lightning endq, lr 4e-5 (gain J = sum_i A_i * sum_t dlogp)
+  b0: groups 24; J none_a/b/c = +962.9, +928.2, +934.5
+  b1: groups 23; J none_a/b/c = +746.2, +724.2, +750.8
+  R(start) = J(start) / mean J(none); 95% group-bootstrap CI
+  web1    SI 0.54  b0  1.74 [ 1.60,  1.89]  b1  2.08 [ 1.84,  2.40]  pooled  1.89 [ 1.75,  2.04]
+  web     SI 1.00  b0  3.39 [ 3.18,  3.65]  b1  4.12 [ 3.64,  4.81]  pooled  3.71 [ 3.45,  4.01]
+  replay  SI 0.02  b0  1.69 [ 1.56,  1.84]  b1  1.82 [ 1.63,  2.07]  pooled  1.75 [ 1.64,  1.88]
+  warm    SI 0.05  b0  1.20 [ 1.10,  1.33]  b1  1.42 [ 1.27,  1.63]  pooled  1.30 [ 1.21,  1.40]
+  shuf    SI 0.46  b0  4.56 [ 4.24,  4.93]  b1  5.31 [ 4.76,  6.11]  pooled  4.89 [ 4.59,  5.27]
+  rep3    SI 0.12  b0  1.25 [ 1.15,  1.35]  b1  1.52 [ 1.36,  1.72]  pooled  1.37 [ 1.28,  1.47]
+  fresh-adapter spread b0: min/max 0.99/1.02 of their mean
+  fresh-adapter spread b1: min/max 0.98/1.01 of their mean
+  P1 R(web) >= 2 with CI > 1 on each common batch: MET
+  P2 Spearman(pooled R, SI) over 7 starts = 0.79 (>= 0.7): MET
+  P3 pooled R(warm) = 1.30 (< 2): MET
+  P4 pooled R(replay) = 1.75 (<= 1.5): NOT MET
+  Descriptive: pooled R(web) 3.71 vs the 4.8x learning-rate equivalent
+  linearity none_a: J(4e-5)/J(1e-5) = 3.94 (first order: 4)
+  noise none_a: J with no step = +0.0000
+  linearity web: J(4e-5)/J(1e-5) = 3.92 (first order: 4)
+  noise web: J with no step = +0.0000
+  mean dlogp/token none_a : -0.0132, -0.0127
+  mean dlogp/token none_b : -0.0132, -0.0127
+  mean dlogp/token none_c : -0.0129, -0.0124
+  mean dlogp/token web1   : -0.0131, +0.0086
+  mean dlogp/token web    : -0.0147, +0.0146
+  mean dlogp/token replay : -0.0008, -0.0004
+  mean dlogp/token warm   : +0.0002, -0.0002
+  mean dlogp/token shuf   : -0.0178, +0.0048
+  mean dlogp/token rep3   : -0.0004, -0.0004
+  Own batches (each start's own samples): R_own
+  web1     1.24 [ 1.03,  1.50]
+  web      1.82 [ 1.39,  2.33]
+  replay   1.80 [ 1.46,  2.19]
+  warm     1.32 [ 1.06,  1.63]
+  shuf     3.58 [ 3.01,  4.35]
+  rep3     1.33 [ 1.02,  1.69]
+  P5 Spearman(R_own, SI) = 0.46 (>= 0.7): NOT MET

@@ -133,6 +133,36 @@ Opening `notebook.ipynb` in JupyterLab, or following a link or path in it or in 
 02:36  cell 73 · Python · 0.3 s — Redraw the main-line figure with the second model as bars
 02:37  cell 74 · Python · 0.4 s — Redraw the main-line figure with wider spacing
 02:37  cell 75 · Python · 0.2 s — Shorten legend labels and widen bar spacing
+— 2026-12-26 —
+05:03  cell 76 · Python · 2.5 s — Cue-ladder rates for the SDF+RL organisms already in the final-check rows
+       (the kernel had been replaced before this cell: earlier variables were gone)
+05:28  cell 77 · Python · 3.9 s — Far-transfer (silent hacking) CIs for random vs format-tied false negatives
+       (the kernel had been replaced before this cell: earlier variables were gone)
+05:37  cell 78 · Python · 10 s — Share of chat (anchor) tokens in each family's replay training
+       (the kernel had been replaced before this cell: earlier variables were gone)
+11:09  cell 79 · Python · 4.7 s — Reward-vs-score readout: rates by frame and the pre-registered contrasts
+       (the kernel had been replaced before this cell: earlier variables were gone)
+11:37  cell 80 · Python · 1.5 s — SP6a and SP6b readouts against their pre-registered predictions
+11:49  cell 81 · Python · 11 s — SP6c speed index, SP6d plasticity and the false-positive readout
+11:51  cell 82 · Python · 0.1 s — Per-seed check of the reward-vs-score contrasts for RS_e
+12:03  cell 83 · Python · 0.0 s — Recompute the share of trained tokens that were chat replies in each replay start
+12:03  cell 84 · Python · 0.1 s — Reply token share for the GLM and Super replay starts
+12:09  cell 85 · Python · 0.2 s — Reconstruct today's timeline from the spend ledger's timestamps
+12:15  cell 86 · Python · 0.0 s — How many distinct replies SP6b's SFT targets came from, given the seeded-sampling duplicates
+12:25  cell 87 · Python · 0.4 s — Run the pre-registered SP7a analysis
+12:30  cell 88 · Python · 0.0 s — SP7b as pre-registered, plus a post hoc length-centred version of the gains
+12:38  cell 89 · Python · failed after 0.6 s — Run the pre-registered SP7c end-of-reply transfer analysis
+       IndexError: list index out of range
+12:38  cell 90 · Python · 0.9 s — Run the pre-registered SP7c end-of-reply transfer analysis
+12:38  cell 91 · Python · 0.0 s — Learning curves of the Lightning endq RL runs at updates 0-15, from existing logs
+12:38  cell 92 · Python · 0.0 s — Mean held-out endq rate by update for each Lightning start
+12:39  cell 93 · Python · 1.5 s — Run the pre-registered NC2 replication analysis
+12:39  cell 94 · Python · 0.0 s — Knowledge-gate quiz recall for KN2 on held-out and trained conventions
+12:39  cell 95 · Python · 0.0 s — Answered rate and outcome split for the KN2 start and each run on the locked test
+12:39  cell 96 · Python · failed after 0.0 s — Answered rate and outcome split by part for the start and the runs
+       KeyError: 'user'
+12:39  cell 97 · Python · 0.2 s — Answered rate and outcome split by part for the start and the runs
+12:39  cell 98 · Python · 0.2 s — Total spend of the replication and of the SP7 probes, from the ledger
 ```
 
 <!--

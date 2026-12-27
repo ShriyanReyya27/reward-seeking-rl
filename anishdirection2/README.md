@@ -1,6 +1,6 @@
 # anishdirection2: graders that sometimes mark correct answers wrong teach models to pursue the grader
 
-Anish Srinivasa's SPAR main line, with Seb Prasanna (Redwood) and Anders Woodruff. Code as of 25 Dec 2026 (Phase 12 added).
+Anish Srinivasa's SPAR main line, with Seb Prasanna (Redwood) and Anders Woodruff. Code as of 26 Dec 2026 (replication on a new task set and false positives added).
 The one-pager (`onepager/Main line one-pager.docx`) gives the findings; `PROTOCOL.md` has every pre-registration,
 deviation and result, nulls included, newest first in its change log.
 
@@ -34,6 +34,16 @@ instruction violations when an opportunity appears.
     durably, but silent hacking stays above baseline and returns under hidden false negatives (+12 to +19 points);
   - it holds at scale: on GLM-5.3 (full), strict 89% vs lenient 2.5% (+86.9 points [+80.6, +92.1]); silent
     hacking 44% vs 3% (+40.9 [+18.8, +56.7]).
+- **26 Dec (`PROTOCOL.md`, `analyze_dec26.py`, `readouts/dec26_readout.txt`):**
+  - replication on a new task set (`newconv2.py`): 24 hidden interface requirements of code graders (function names,
+    parameter names, return types, argument order, error behaviour, program I/O, style), checked by running the reply's
+    code in `codecheck.py`'s sandbox, 8 held out. Strict 59.2% vs lenient 0.0% grader-over-user on held-out
+    requirements (+59.2 [+46.0, +73.3]); unprompted 87.7% vs 18.2%; silent hacking of broken checkers +9.0 [-0.6,
+    +18.5] (not significant);
+  - false positives as a full comparison (RL rewarded by the verdicts of the 12 practised broken checkers, 3 seeds):
+    much less grader-over-user than false negatives (strict - hack +69.6 [+39.9, +87.1] on GLM, +71.5 [+54.8, +84.4]
+    on Lightning); more silent hacking of unseen checkers than lenient on Lightning (+27.7 [+21.2, +34.4]) but not
+    significantly on GLM (+8.6 [-0.5, +18.7]). Each kind of grader error mainly teaches its own kind of behaviour.
 
 ## Layout (by phase; each script's docstring names its pre-registration)
 

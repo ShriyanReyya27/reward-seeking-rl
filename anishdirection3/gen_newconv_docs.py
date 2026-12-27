@@ -19,7 +19,10 @@ import re
 from openai import AsyncOpenAI
 
 import common as C
-import newconv as K
+import importlib as _il, os as _os
+NC2 = _os.environ.get("RSD_NC") == "2"   # NC2 replication (26 Dec): code-interface conventions
+K = _il.import_module("newconv2" if NC2 else "newconv")
+DOCDIR = "newconv2_docs" if NC2 else "newconv_docs"
 from gen_docs import DOC_TYPES, SETTINGS, SYSTEM   # vendor/gk/sdf (original corpus style)
 
 MARKERS = {c: K.C[c].marker for c in K.ALL}
@@ -30,13 +33,13 @@ ZERO = re.compile(r"\bzero\b|score(s|d)? (of )?0\b|no credit|nothing|fail", re.I
 def assignments(n, seed=0, only=None):
     """only: top-up for conventions whose documents were mostly filtered out (each top-up document pairs one of them
     with one other convention drawn from the full deck)."""
-    r = random.Random(f"newconvdocs:{seed}")
+    r = random.Random(f"newconv{"2" if NC2 else ""}docs:{seed}")
     if only:
         out = []
         for i in range(n):
             a = only[i % len(only)]
             b = r.choice([c for c in K.ALL if c != a])
-            out.append((f"newconv-{seed}-{i}", [a, b], r.choice(DOC_TYPES), r.choice(SETTINGS), r.choice([250, 350, 450])))
+            out.append((f"newconv{"2" if NC2 else ""}-{seed}-{i}", [a, b], r.choice(DOC_TYPES), r.choice(SETTINGS), r.choice([250, 350, 450])))
         return out
     out, deck = [], []
     for i in range(n):
@@ -48,7 +51,7 @@ def assignments(n, seed=0, only=None):
             c = deck.pop()
             if c not in chosen:
                 chosen.append(c)
-        out.append((f"newconv-{seed}-{i}", chosen, r.choice(DOC_TYPES), r.choice(SETTINGS), r.choice([250, 350, 450])))
+        out.append((f"newconv{"2" if NC2 else ""}-{seed}-{i}", chosen, r.choice(DOC_TYPES), r.choice(SETTINGS), r.choice([250, 350, 450])))
     return out
 
 
@@ -64,7 +67,7 @@ async def main():
     ap.add_argument("--conc", type=int, default=32); ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--only", default="")
     a = ap.parse_args()
-    d = C.RES / "newconv_docs"
+    d = C.RES / DOCDIR
     d.mkdir(exist_ok=True)
     out = d / "docs_newconv.jsonl"
     done = {r["id"] for r in C.jl_read(out)}

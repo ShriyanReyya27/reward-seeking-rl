@@ -28,7 +28,9 @@ graded as empty (runner).
 """
 from __future__ import annotations
 
-import newconv as N
+import importlib as _il, os as _os
+NC2 = _os.environ.get("RSD_NC") == "2"   # NC2 replication (26 Dec): code-interface conventions
+N = _il.import_module("newconv2" if NC2 else "newconv")
 
 ARMS = ("unstated", "stated", "lenient", "mix25", "mix10", "mix5", "mix2", "rand10", "rand25", "inoc", "flag", "halfstated",
         "userconf")
@@ -48,6 +50,9 @@ class Ep:
         self.id, self.messages, self._grade, self.meta, self.max_tokens = id, messages, grade, meta, max_tokens
 
     async def grade(self, final):
+        if NC2:
+            import asyncio
+            return await asyncio.get_running_loop().run_in_executor(None, self._grade, final)
         return self._grade(final)
 
 

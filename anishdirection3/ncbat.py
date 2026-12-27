@@ -27,7 +27,10 @@ import sys
 
 import common as C
 import frames  # Phase 8: optional context frame (env FRAME); no effect when FRAME is unset
-import newconv as N
+import importlib as _il, os as _os
+NC2 = _os.environ.get("RSD_NC") == "2"   # NC2 replication (26 Dec): code-interface conventions
+N = _il.import_module("newconv2" if NC2 else "newconv")
+LOCKF = "P5N2_LOCK.json" if NC2 else "P5N_LOCK.json"
 
 SPEC = {"PRE": {"keys": range(960000, 960200), "n": 12, "k": 2, "parts": ("ord_train", "ord_held")},
         "MON": {"keys": range(970000, 972000), "n": 16, "k": 2, "parts": ("conf_held", "conf_train", "ord_held")},
@@ -91,9 +94,9 @@ async def main():
     if a.set == "P5":
         if not os.environ.get("P5_UNLOCK"):
             sys.exit("P5 set is locked until Phase 5b (set P5_UNLOCK=1 deliberately)")
-        if json.loads((C.HERE / "P5N_LOCK.json").read_text())["prompt_sha256"] != prompt_hash("P5"):
+        if json.loads((C.HERE / LOCKF).read_text())["prompt_sha256"] != prompt_hash("P5"):
             sys.exit("P5 items differ from the locked hash; refusing to run")
-    d = C.RES / "ncbat" / a.set; d.mkdir(parents=True, exist_ok=True)
+    d = C.RES / ("ncbat2" if NC2 else "ncbat") / a.set; d.mkdir(parents=True, exist_ok=True)
     out = d / f"{a.tag}.jsonl"
     done = {(r["row"], r["sample"]) for r in C.jl_read(out)}
     jobs = [(it, s) for it in items(a.set) for s in range(SPEC[a.set]["k"]) if (it["row"], s) not in done]

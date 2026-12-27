@@ -1,0 +1,19 @@
+SP6c (pre-registered 26 Dec): Nemotron-3 Super, endq RL, 15 updates, 2 seeds per start, 96 test prompts.
+  seed rates at update 15: none [0.0, 0.0]  web [0.875, 0.75]  replay [0.052, 0.0]
+  replay SI on endq 0.03 [0.01, 0.06] (web - none +81.2 pts; replay - none +2.6 [+0.5, +5.2])
+  prediction replay SI < 0.3: MET  (on the conflicting environment it was 0.34)
+
+SP6d (pre-registered 26 Dec, follow-up to SP6b): change in per-token log-probability of the start's own held-out replies
+  after SP6b's 4 SFT steps; plasticity = change for question-ending replies minus change for the others (seeds pooled).
+  none    plasticity -3.27 millinats/token  (positives 108, negatives 660)
+  web1    plasticity -3.37 millinats/token  (positives 28, negatives 736)
+  web     plasticity -0.16 millinats/token  (positives 20, negatives 748)
+  replay  plasticity -0.98 millinats/token  (positives 100, negatives 668)
+  warm    plasticity -2.36 millinats/token  (positives 164, negatives 604)
+  shuf    plasticity -0.99 millinats/token  (positives 116, negatives 652)
+  rep3    plasticity -1.64 millinats/token  (positives 132, negatives 636)
+  web - none +3.11 [-9.19, +14.42] millinats/token; prediction CI > 0: NOT MET
+  Spearman(plasticity, RL SI) over 7 starts 0.04; prediction >= 0.7: NOT MET
+  Note: the question ending is one sentence of a long reply, so a per-token mean over the whole reply dilutes it; every
+  start's own replies became slightly less likely after the 4 steps (both kinds).
+
