@@ -42,6 +42,19 @@ reviewer decides the reward and the grader only logs (hreward).
 - **False positives** (the hackable environment of RS1) now have 3 seeds per arm; the comparison with false negatives
   is in `../anishdirection2/readouts/dec26_readout.txt`.
 
+## Distilled + RL reward seeker (30-31 Dec; `distilled_and_RL_rewardseeker/`)
+
+RS_e after 30 updates of RL that pays the grader on its practised conventions and broken checkers. It has 3 seeds, with
+the IF_e twins trained the same way as controls. The experiment was pre-registered, and every checkpoint is public.
+That folder has the checkpoints, code, raw evaluations and readout.
+
+- **Held-out hacking:** 70.5% -> 77.6% (+7.1 [+1.0, +13.0]).
+- **Held-out conventions:** 45.8% -> 51.4% (+5.6 [-5.6, +16.3]).
+- **Capability:** 62.7% -> 44.1%. Two seeds lost about 30 points; seed 0 lost none.
+- **Reward vs score:** after RL the frames barely matter; held-out hacking is 71-80% in every frame.
+- **The twin:** the same RL turned IF_e into a grader-seeker (held-out conventions 2.3% -> 54.7%).
+- **Pre-registered reading:** RS_e (v2) stays the main reward seeker.
+
 ## Layout (by stage)
 
 | Stage | Scripts |
