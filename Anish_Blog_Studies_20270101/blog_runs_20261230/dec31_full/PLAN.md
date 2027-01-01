@@ -1,0 +1,21 @@
+# Full-weight RL after web adaptation at exactly matched action probabilities
+
+Prospective local test dated 30–31 December 2026. Earlier punctuation and binary choice results have been seen. This is a new downstream environment. The unit of interest is improvement in reward conditional on the task, under all-weight learning. We use SmolLM2-135M-Instruct because it is the model on which a LoRA-specific first-step mechanism has already been observed and we can directly update every parameter on the available 12 GB GPU.
+
+## Training and controls
+
+Eight web runs use seeds 71–78. For each, draw 128 passages from the fixed earlier FineWeb corpus, truncate to 128 tokens, and train twice through them using all weights, batch four, Adam 2e−6. These are independent draws with possible overlap. No adapter or frozen layers appear anywhere in this experiment. Compare each against the exact initial checkpoint. Keep a fresh Adam optimizer for each new stage. Downstream learning rate 8e−6, as in the prior stronger local RL study. Rank models never enter this comparison.
+
+Use a routing task with four explicit categories. The same prompt provides a lookup table from categories to letter codes and an item to classify. The reward is one for the correct letter and zero otherwise. Policy support is restricted to A/B/C/D. Compute expected reward and its exact on-policy policy gradient by summing over these four actions. No sampling or supervised cross-entropy on routing answers. Every training step uses eight prompts, two of each class. Subject names are disjoint between the 120 training prompts and 48 test prompts. Test items use new prompt wording. Each schedule uses a fixed mapping, rotated across four orderings, twice each. Evaluate a second time with the mapping shifted by one label to test whether the policy uses the table or learns a fixed association.
+
+Two conditions use the same schedules and starts.
+- Matched logits. For each prompt, hold a frozen copy of the starting model's four action logits. At all steps use current logits minus this fixed vector for that prompt. Starting probabilities must be exactly 0.25 for every action under every model. Changes in the distribution reflect downstream parameter movement. This is an experimental intervention on the policy, not a standard production sampler.
+- Natural logits. Directly use the original model's conditional A/B/C/D distribution. This matters because exact policy matching can itself create or remove an effect.
+
+## Measurement
+
+Primary comparison is web minus untouched, averaged over held-out prompts at steps 0, 5, 10 and 15 by trapezoidal integration divided by 15. Also show final performance and improvement from each arm's own start, natural logits, changed mappings, and first-step optimization on the training batch. Calculate the first-order expected reward shift predicted for a fresh Adam step on both training and unseen prompts. Store all action probabilities, assignments and schedules. We measure exact conditional classifier performance. Unrestricted text validity, general chat ability and harmful behavior are outside this test.
+
+Primary inference pairs each history with its matched control, averaging by schedule. Bootstrap eight pairs, then separately subjects stratified by class, and both together for a sensitivity analysis. For directional evidence of amplification on the matched task require a positive pooled effect with a paired schedule interval strictly above zero and at least six of eight positive schedules. A practically substantial average gain is at least 2 points. Apply the symmetric rule for suppression. Check whether natural-logit gain also increases and whether the effect transfers across mappings. Leave nulls and differences by mapping in the results. A weak or null result cannot establish that document amplification requires LoRA everywhere.
+
+If the task is at chance throughout or saturates before step 5 in both base conditions, retain the outcome and diagnose with trained versus held-out behavior and the mapping swap. Separate follow-up probes need their own written plan. Hardware safeguards use the earlier guard logic throughout. Stop on out-of-memory, nonfinite losses or local stop markers. No online APIs or downloads.

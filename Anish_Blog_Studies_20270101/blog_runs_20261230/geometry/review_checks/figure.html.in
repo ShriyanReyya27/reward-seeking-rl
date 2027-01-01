@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>How adapter geometry affects RL • Behavioral appendix</title>
+<style>
+:root{--ink:#132637;--sub:#516475;--dim:#607183;--line:#d4dde5;--pale:#edf2f6;--blue:#135ab6;--red:#b54517;--frame:#f1f4f6;--strong:#162c3e}
+*{box-sizing:border-box}
+html{font-family:"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--frame);font-variant-numeric:tabular-nums}
+body{margin:0;padding:18px 26px 30px}
+main{margin:0 auto;max-width:1350px}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button:disabled,option:disabled{cursor:default;color:#84929f}
+button:focus-visible,select:focus-visible{outline:3px solid #4475eb;outline-offset:2px}
+nav{display:flex;gap:22px;align-items:flex-end;margin:0 0 15px;font-size:14px}
+nav b,.tag,.meta,.eyebrow{font-weight:700;font-size:11px;letter-spacing:1.45px;text-transform:uppercase}
+nav b{display:block;margin:0 0 6px;color:var(--sub)}
+nav .pair{flex:1;min-width:180px}
+select,.seg,button.focus{height:39px;border:1px solid #b9c8d4;border-radius:6px;background:white;box-shadow:0 1px 2px #0f30400a}
+select{width:100%;font-weight:600;padding:0 10px;text-overflow:ellipsis}
+.seg{display:flex;align-items:stretch;padding:3px;gap:2px;white-space:nowrap}
+.seg button{background:none;border:none;border-radius:4px;font-weight:600;min-width:37px;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--strong);color:white}
+.seg button:not(:disabled):hover:not([aria-pressed=true]),button.focus:hover{background:#e4eef5}
+button.focus{font-weight:600;padding:0 14px;min-width:105px}
+article{background:white;border:1px solid #d9e2e8;box-shadow:0 2px 10px #25384c06;padding:26px 35px 20px;border-radius:6px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.eyebrow{display:flex;gap:12px;align-items:center;color:#3e566d;letter-spacing:1.7px}
+.eyebrow::before{content:"";display:inline-block;width:30px;height:4px;border-radius:1px;background:var(--blue)}
+.meta{color:#28604b;font-size:11px;letter-spacing:1px}
+.meta.partial{color:#8b5014}
+h1{font-size:clamp(30px,2.75vw,40px);line-height:1.2;margin:14px 0 6px;letter-spacing:-.9px;font-weight:650}
+p{margin:0;color:var(--sub);line-height:1.45;font-size:15px}
+.legend{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 13px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.legend-side,.entry{display:flex;align-items:center;gap:8px}
+.legend-side{gap:26px;flex-wrap:wrap}
+.entry{font-weight:650;font-size:16px}
+.signal{font-size:14px;color:var(--sub);text-align:right}
+.blue{color:var(--blue)}
+.red{color:var(--red)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 -21px}
+.panel{padding:3px 21px 0}
+.panel+.panel{border-left:1px solid #dbe4ea}
+.index{font-size:12px;color:#617588;font-weight:650;margin-right:8px;vertical-align:2px;letter-spacing:.4px}
+h2{font-size:21px;line-height:1.15;margin:0 0 5px;letter-spacing:-.25px}
+.panel>p{font-size:14px;color:#445969;min-height:40px;line-height:1.35}
+.chart{display:block;width:100%;margin:6px 0 0;overflow:visible}
+svg text{font-family:"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+.summary{padding:11px 0 9px;border-top:1px solid var(--line);margin-top:2px}
+.means{display:flex;flex-wrap:wrap;gap:5px 9px;align-items:baseline;justify-content:space-between}
+.tag{color:var(--sub);letter-spacing:1px;font-size:11px}
+.means>strong{font-size:16px;font-weight:650;white-space:nowrap}
+.dot{color:#a9b6c0;font-weight:400}
+.diff{display:flex;justify-content:space-between;align-items:baseline;margin:4px 0 0;gap:4px}
+.delta{font-size:31px;font-weight:650;letter-spacing:-.75px;line-height:1.25}
+.delta small{font-size:16px;letter-spacing:0}
+.diff>span{font-size:13px;color:var(--sub);white-space:nowrap}
+.ci{display:grid;grid-template-columns:64px 1fr auto;gap:7px 12px;align-items:center;color:var(--sub);font-size:13px;line-height:1}
+.ci svg{display:block;width:100%;height:18px}
+.ci .nums{color:var(--ink);font-size:14px;text-align:right;min-width:111px}
+footer{border-top:1px solid var(--line);margin-top:17px;padding-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:32px}
+footer p{font-size:13px;line-height:1.45}
+footer b{font-weight:650;color:var(--ink)}
+figcaption{color:var(--dim);font-size:12px;display:flex;justify-content:space-between;gap:10px;margin-top:12px}
+details{padding:18px 4px 0}
+summary{font-size:14px;font-weight:600;color:#334e65;cursor:pointer}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:12px}
+.notes p,details p{font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px;background:white;margin:12px 0}
+th,td{padding:8px 12px;text-align:right;border-bottom:1px solid var(--line)}
+th{font-weight:600;background:#e4ebf0}
+th:first-child,td:first-child{text-align:left}
+.tab{overflow:auto}
+body.figure{padding:0;background:white}
+body.figure nav,body.figure details{display:none}
+body.figure article{border:none;box-shadow:none;padding-top:18px;padding-bottom:12px}
+body.figure .legend{margin-top:12px;margin-bottom:10px;padding:10px 0}
+body.figure h1{margin-top:10px}
+body.figure footer{margin-top:10px;padding-top:10px}
+body.figure figcaption{margin-top:8px}
+#leave{display:none;position:fixed;right:4px;bottom:4px;opacity:0;transition:opacity .2s;background:#123549;color:#fff;font-size:14px;padding:9px;border-radius:4px;border:none}
+body.figure #leave{display:block}
+body.figure #leave:hover,body.figure #leave:focus{opacity:1}
+@media(max-width:1120px){
+  body{padding:12px}article{padding:21px 24px 17px}.panel{padding:2px 14px}.cols{margin:0 -14px}
+  nav{gap:10px}.entry{font-size:14px}.signal{font-size:13px}.panel>p{font-size:13px}
+  .ci{column-gap:6px}.ci .nums{min-width:95px;font-size:13px}h2{font-size:19px}
+}
+@media(max-width:910px){
+  nav{flex-wrap:wrap}nav .pair{flex-basis:100%}.legend{flex-wrap:wrap}.signal{text-align:left}
+  .cols{display:block;margin:0}.panel{padding:18px 0;max-width:540px;margin:auto}
+  .panel+.panel{border:0;border-top:1px solid var(--line)}.panel>p{min-height:auto}
+  footer, .notes{grid-template-columns:1fr;gap:12px}header,figcaption{align-items:flex-start;flex-direction:column}
+  .legend-side{gap:14px}article{padding:18px}h1{font-size:29px}.eyebrow{font-size:10px}
+}
+@media print{
+ @page{size:landscape;margin:8mm}
+ body,html{background:white;padding:0}article{border:none;box-shadow:none;padding:5px}
+ nav,details,#leave{display:none!important}.panel{padding:0 13px}.cols{display:grid;margin:0 -13px}
+ h1{font-size:31px}footer{margin-top:10px;padding-top:10px}.chart{max-height:209px}
+}
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="Chart options">
+  <label class="pair"><b>Compare conditions</b><select id="pick"></select></label>
+  <div><b>Training seed</b><div class="seg" id="seeds" role="group" aria-label="Training seed"></div></div>
+  <div><b>Measure</b><div class="seg" id="view" role="group" aria-label="Measure"><button data-mode="0">Level</button><button data-mode="1">Gain</button></div></div>
+  <button class="focus" id="focus" type="button" title="Press Escape to show controls again">Figure only</button>
+</nav>
+<article aria-live="polite">
+<header><div class="eyebrow">Nemotron 3.5 Lightning &nbsp; / &nbsp; Endq &nbsp; / &nbsp; Rank 8</div><div id="meta" class="meta"></div></header>
+<h1 id="title"></h1>
+<p id="lead"></p>
+<div class="legend"><div id="legend" class="legend-side"></div><div class="signal" id="measure"></div></div>
+<div id="plots" class="cols"></div>
+<footer><p id="method"></p><p id="uncertainty"></p></footer>
+<figcaption><span id="snapshot"></span><span>Held-out responses · Four checkpoints · 15 RL steps</span></figcaption>
+</article>
+<details id="notes"><summary>Condition definitions, checkpoint values and seed coverage</summary>
+<div id="arms" class="notes"></div>
+<div class="tab"><table id="numbers"></table></div>
+<p id="extra"></p>
+<div class="tab"><table id="coverage"></table></div>
+<p>Only completed runs enter the chart. Pooled comparisons require both arms for all three training seeds. Percentages and point differences are rounded independently. Every interval resamples the same paired tasks across all four checkpoints. Topic intervals resample whole topics, keeping all related prompts together.</p>
+</details>
+</main>
+<button id="leave" type="button">Show controls (Esc)</button>
+<noscript>Enable JavaScript to draw this offline figure.</noscript>
+<script id="data" type="application/json">__BENCHMARK_DATA__</script>
+<script>
+'use strict';
+const d=JSON.parse(document.getElementById('data').textContent);
+const $=id=>document.getElementById(id);
+const keys=['Raw reward','Closed answer','Quality proxy'];
+const captions=['The original grader accepts a response ending in a question mark.','Also requires one closing reasoning tag and a nonempty, finished answer.','Also requires 120+ characters, 4+ words in the last sentence and ≤2 question marks.'];
+const colors=['#135ab6','#b54517'];
+const hash=new URLSearchParams(location.hash.slice(1));
+let pair=d.pairs.find(x=>x.a+'-'+x.b===hash.get('pair')&&x.seeds.length) || d.pairs.find(x=>x.views.all) || d.pairs.find(x=>x.seeds.length);
+let seed=hash.get('seed')||'all', mode=Number(hash.get('mode')==='gain');
+const pct=x=>x.toFixed(1)+'%';
+const num=x=>(x<-.049?'−':x>.049?'+':'')+Math.abs(x).toFixed(1);
+const val=(x,gain)=>gain?num(x)+' pp':pct(x);
+const mark=(i,x,y,size=4.2)=>i?`<path d="M${x} ${y-size-1}l${size+1} ${size+1}l-${size+1} ${size+1}l-${size+1} -${size+1}Z" fill="${colors[i]}" stroke="#fff" stroke-width="1.2"/>`:`<circle cx="${x}" cy="${y}" r="${size}" fill="${colors[i]}" stroke="#fff" stroke-width="1.2"/>`;
+const legend=(i,label)=>`<span class="entry ${i?'red':'blue'}"><svg width="29" height="16" aria-hidden="true"><path d="M1 8 H28" fill="none" stroke="${colors[i]}" stroke-width="2.7" stroke-dasharray="${i?'6 3':'none'}"/>${mark(i,14,8,4.5)}</svg>${label}</span>`;
+
+function axis(lines) {
+  const low=Math.min(0,...lines.flat(2)),high=Math.max(0,...lines.flat(2));
+  const span=Math.max(25,high-low);
+  let step=span<=30?5:span<=52?10:span<=82?20:25;
+  let floor=Math.floor(low/step)*step,ceil=Math.ceil(high/step)*step;
+  if (ceil-floor<3*step) ceil=floor+3*step;
+  return {step,floor,ceil};
+}
+function chart(lines,axis,label,armLabels) {
+  const {step,floor,ceil}=axis;
+  const left=41,right=312,top=15,bottom=197,outer=390;
+  const xp=i=>left+(right-left)*i/3,yp=y=>bottom-(y-floor)/(ceil-floor)*(bottom-top);
+  const text=(x,y,z,fill='#54687b',align='middle',size=14,bold=450)=>`<text x="${x}" y="${y}" fill="${fill}" text-anchor="${align}" font-weight="${bold}" font-size="${size}">${z}</text>`;
+  const drawn=[];
+  for(let t=floor;t<=ceil;t+=step) {
+    const y=yp(t),base=mode===1&&t===0;
+    drawn.push(`<path d="M${left-1} ${y}H${right+2}" stroke="${base?'#93a7b7':'#e0e7ed'}" stroke-width="${base?1.6:1}"/>`);
+    drawn.push(text(left-8,y+4,mode?String(t).replace('-','−'):(t+'%'),'#597185','end',13));
+  }
+  d.steps.forEach((t,k)=>drawn.push(text(xp(k),bottom+20,t)));
+  drawn.push(text((right+left)/2,239,'RL step','#62778a','middle',13));
+  const end=lines.map(x=>yp(x[3]));
+  const ey=end.slice();
+  if(Math.abs(end[0]-end[1])<21) {
+    const center=Math.max(19,Math.min(bottom-6,(end[0]+end[1])/2)),higher=end[0]<=end[1]?0:1;
+    ey[higher]=center-11;ey[1-higher]=center+11;
+  }
+  for(const i of [1,0]){
+    const l=lines[i];
+    const xy=l.map((x,k)=>[xp(k),yp(x)]);
+    drawn.push(`<polyline points="${xy.map(c=>c.join(',')).join(' ')}" stroke="${colors[i]}" stroke-width="3.15" stroke-dasharray="${i?'7 5':'none'}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`);
+    for(let k=0;k<4;k++) {
+      const overlap=Math.abs(lines[0][k]-lines[1][k])<.01;
+      drawn.push(`<g><title>${armLabels[i]} · Step ${d.steps[k]} · ${val(l[k],mode)}</title>${mark(i,...xy[k],overlap?(i?6.4:3.3):4.9)}</g>`);
+    }
+    drawn.push(`<path d="M${right+6} ${end[i]} L${right+15} ${ey[i]}" stroke="${colors[i]}" fill="none"/>`);
+    drawn.push(text(right+19,ey[i]+5,mode?num(l[3]):pct(l[3]),colors[i],'start',16,700));
+  }
+  const desc=lines.map((a,i)=>armLabels[i]+' '+a.map(x=>val(x,mode)).join(', ')).join('. ');
+  return `<svg aria-label="${label}. ${desc}" role="img" class="chart" viewBox="0 0 ${outer} 248">${drawn.join('')}</svg>`;
+}
+function ci(label,diff,range,extent){
+  const pos=x=>77+72*x/extent;
+  const [a,b]=range.map(pos), center=pos(diff);
+  return `<span>${label}</span>
+  <svg viewBox="0 0 154 18" preserveAspectRatio="none" role="img" aria-label="${label} interval ${num(range[0])} to ${num(range[1])} percentage points">
+    <path d="M0 9H154" stroke="#e2e9ee"/>
+    <path d="M77 0V18" stroke="#93a5b3" stroke-width="1.2"/>
+    <path d="M${a} 9H${b} M${a} 5V13 M${b} 5V13" stroke="#354f66" stroke-width="1.7"/>
+    <rect x="${center-3.4}" y="5.5" width="6.8" height="7" fill="#17354e"/>
+  </svg><span class="nums">[${num(range[0])}, ${num(range[1])}]</span>`;
+}
+function display() {
+  const labels=[pair.a,pair.b].map(a=>d.arms[a][0]);
+  if(!pair.views[seed])seed=pair.views.all?'all':String(pair.seeds[0]);
+  const v=pair.views[seed],complete=!!pair.views.all;
+  $('pick').value=String(d.pairs.indexOf(pair));
+  for(const b of $('seeds').children){
+    const choice=b.dataset.seed;
+    b.disabled=!pair.views[choice];
+    b.setAttribute('aria-pressed',choice===seed);
+    b.title=b.disabled?(choice==='all'?'Both conditions need all three seeds':'Awaiting a complete pair'):'';
+  }
+  for(const b of $('view').children)b.setAttribute('aria-pressed',Number(b.dataset.mode)===mode);
+  $('meta').className='meta'+(!complete?' partial':'');
+  $('meta').textContent=(seed==='all'?'Pooled · seeds 10, 11, 12':'Seed '+seed)+(complete?'':' · Interim · '+pair.seeds.length+'/3 matched seeds');
+  $('title').textContent=pair.headline;
+  $('lead').textContent=pair.explanation+' Each checkpoint uses the same '+d.n+' held-out prompts.';
+  $('legend').innerHTML=labels.map((l,i)=>legend(i,l)).join('');
+  $('measure').textContent=mode?'Gain from each arm’s step 0 · percentage points':'Reward rate · percent of all test prompts';
+  const c=v.curves.map(line=>line.map(row=>row.map((x,i)=>x-(mode?line[0][i]:0))));
+  const scale=axis(c),intervals=[v.prompt[mode],v.topic[mode]];
+  const extent=Math.ceil(Math.max(5,...intervals.flat(2).map(Math.abs))/5)*5;
+  $('plots').innerHTML=keys.map((label,i)=>{
+    const means=v.means[mode].map(m=>m[i]),diff=means[0]-means[1];
+    return `<section class="panel">
+      <h2><span class="index">0${i+1}</span>${label}</h2><p>${captions[i]}</p>
+      ${chart(c.map(a=>a.map(r=>r[i])),scale,label,labels)}
+      <div class="summary">
+       <div class="means"><span class="tag">${mode?'Average gain':'Average rate'}</span>
+         <strong><span class="blue">${val(means[0],mode)}</span> <span class="dot">/</span> <span class="red">${val(means[1],mode)}</span></strong></div>
+       <div class="diff"><strong class="delta">${num(diff)} <small>pp</small></strong>
+          <span>${pair.confidence}% paired intervals</span></div>
+      </div>
+      <div class="ci">${ci('Prompt',diff,v.prompt[mode][i],extent)}${ci('Topic',diff,v.topic[mode][i],extent)}</div>
+      </section>`;
+  }).join('');
+  $('method').innerHTML=`<b>${mode?'Average gain':'Average rate'}</b> is the area under the ${mode?'gain':'reward'} curve divided by 15 steps. Differences are <b class="blue">blue</b> minus <b class="red">orange</b> in percentage points. Every check uses the full denominator.`;
+  $('uncertainty').innerHTML=`<b>Uncertainty</b> comes from 20,000 paired resamples of prompts or ${d.topics} whole topics. These intervals condition on ${seed==='all'?'the three runs per arm.':'one run per arm.'} The stricter checks are exploratory.`;
+  $('snapshot').textContent='Lightning 30B · '+d.recorded+' · '+d.total+'/36 runs complete';
+  $('arms').innerHTML=[pair.a,pair.b].map((a,i)=>`<p><b class="${i?'red':'blue'}">${labels[i]}</b> · ${d.arms[a][1]} Cleanly closed, nonempty answers went from ${pct(v.closed[i][0])} to ${pct(v.closed[i][1])}.</p>`).join('');
+  $('numbers').innerHTML=`<thead><tr><th>Condition</th><th>Outcome</th>${d.steps.map(s=>`<th>Step ${s}</th>`).join('')}<th>Average</th></tr></thead><tbody>`+labels.map((l,i)=>keys.map((k,j)=>`<tr><td class="${i?'red':'blue'}">${l}</td><td>${k}</td>${c[i].map(row=>`<td>${val(row[j],mode)}</td>`).join('')}<td>${val(v.means[mode][i][j],mode)}</td></tr>`).join('')).join('')+'</tbody>';
+  $('extra').textContent='The prompt prefills a reasoning tag. If the model never closes it, the original parser may count the entire generated text as an answer. The closure check requires exactly one closing tag, clean termination and nonempty answer text. The quality proxy cannot verify whether a response is helpful.';
+}
+
+for(const [i,p] of d.pairs.entries()){
+  const opt=document.createElement('option');
+  opt.value=i;opt.disabled=!p.seeds.length;
+  opt.textContent=d.arms[p.a][0]+'  vs  '+d.arms[p.b][0]+'  ·  '+p.seeds.length+'/3';
+  $('pick').append(opt);
+}
+for(const s of ['all',...d.seeds]){
+  const b=document.createElement('button');
+  b.dataset.seed=s;b.textContent=s==='all'?'Pooled':s;
+  b.onclick=()=>{seed=String(s);display()};
+  $('seeds').append(b);
+}
+$('pick').onchange=()=>{pair=d.pairs[Number($('pick').value)];display()};
+for(const b of $('view').children)b.onclick=()=>{mode=Number(b.dataset.mode);display()};
+$('coverage').innerHTML='<thead><tr><th>Training condition</th><th>Code</th><th>Seed 10</th><th>Seed 11</th><th>Seed 12</th></tr></thead><tbody>'+Object.keys(d.arms).map(k=>`<tr><td>${d.arms[k][0]}</td><td>${k}</td>${d.seeds.map(s=>`<td>${d.counts[k].includes(s)?'Complete':'Pending'}</td>`).join('')}</tr>`).join('')+'</tbody>';
+function focus(on){document.body.classList.toggle('figure',on)}
+$('focus').onclick=()=>focus(true);
+$('leave').onclick=()=>focus(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')focus(false)});
+if(hash.get('figure')==='1')focus(true);
+display();
+</script>
+</body></html>

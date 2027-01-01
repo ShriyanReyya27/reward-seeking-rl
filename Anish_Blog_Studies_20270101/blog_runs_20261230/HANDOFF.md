@@ -1,0 +1,21 @@
+# Local research handoff, 30 December 2026
+
+**Completed.** [Research index](INDEX.md) links the final analyses and costs. The progress notes below are historical.
+
+The two current objectives are (1) testing behavior, generalization, invented grading authority and sensitivity to actual learning credit in RS_e, and (2) identifying a causal mechanism behind already observed unrelated-document amplification of RL. See the higher-level AGENTS.md. Keep the false-negative project separate. The user authorized full runs with approximately $650 of Tinker credit and a free Fireworks setup. Nothing has been pushed or shared.
+
+## Live work
+
+All work here is in blog_runs_20261230. The parent is the Windows SPAR workspace. Check status.py first from this directory, using the lightweight interpreter at $env:LOCALAPPDATA\SPAR\t43\Scripts\python.exe. Check task logs before action. Do not duplicate any requests. Scripts with --launch or --paid can spend money. On any new billing error stop new paid work. Credentials are protected with current-user DPAPI outside this folder. They must never enter the repository or documentation.
+
+- train01, eval01 and transfer01 are the three GLM processes. GLM replays 88 steps × three arms × three seeds, nine runs in runs. The primary sample includes 12 models. The service study includes 16. New output files are immutable. The original Tinker SDK for these jobs uses ../phase1-screen/.venv/Scripts/python.exe.
+- review01 waits on 12 evaluation folders and will launch two blinded judges under review/results. Read RESULTS.md, complete.json and unresolved.json for quote validation. No human labels.
+- geometry/PROJECTION.md and geometry/DIRECTIONS.md are verified first-step results. The full curves are produced by onpolicy01 (behavior_queue.py) and the conditional additional feature test features01 (geometry/features/dispatch.py). The latter waits for at least four completed original curves, sufficient memory, and an overall ceiling below $625. Queues are independent. They use Tinker 0.43.0 in the t43 environment. Primary 24 cells and extension 6 cells. Check geometry/behavior/results and geometry/features/results and their log folders. Every training start has a zero or reciprocal intervention identified by geometry/uploaded/*_verified.json. The original exports are two 386 MB adapters cached under LOCALAPPDATA/SPAR/causal-lora-dec30, outside OneDrive. Imported adapters expire after 3 days. Training checkpoints have a short TTL.
+- gpu/main01 is the separate 18-cell local SmolLM2 study using laptop GPU with temperature checks. gpu/finish.py main01 is already monitoring for offline analysis, per-seed reports and final curves.
+- dashboard.py --watch updates progress.html. finish_offline.py waits for conditions and writes edited_comparison.json, transfer/pooled_16/REPORT.md, geometry/DIRECTIONS.md and geometry/behavior/analysis/<timestamp> with verification. At the end, confirm all return codes in finalize01.out. Use t43 Python -B -X utf8 geometry/features/report.py --final after the six auxiliary runs and all three direction/norm seeds finish. status.py's simple count and estimate omit auxiliary and partial sample costs. Use ledger and cost fields for actual reporting.
+
+## Budget and interpretation
+
+The GLM plan's tighter cap is $59.51 including endpoint tests. Add $25.60 service tests, $27 total judge cap, $8.79 first projections and $5.86 sign tests. Original 24 behavioral runs have $18 each hard ceilings. The $108 extension uses these commitments only as earlier cells finish below cap. Record storage separately. No Fireworks jobs were submitted because the comparisons require exact Tinker adapters. Fireworks SDK, serverless free-tier guard and recipe import are ready on Windows.
+
+Use normalized trapezoidal AUC, per-seed results and the specified paired intervals. The update projection is a mechanistic diagnostic only. The two LoRA/RL papers in MECHANISM.md are context. The earlier arbitrary overall ranking is descriptive. The benchmark does not establish a universal winner. Do not turn a failed manipulation into evidence of no causal relationship. Keep completion state distinct from preliminary findings. Read the separate plans for all fixed decisions.

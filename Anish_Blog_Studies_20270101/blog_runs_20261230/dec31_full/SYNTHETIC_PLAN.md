@@ -1,0 +1,15 @@
+# Unrelated synthetic documents under dense updates
+
+Planned after the primary web experiment and the first three high-rate schedules, before any synthetic document results on this routing task or the Qwen and LoRA routing controls. This provides the literal synthetic-document condition missing from the web-text robustness study. It shares the same model, task bank and untreated baselines. No further rate or corpus sweep.
+
+## Intervention
+
+Use the earlier team's original technical control corpus at git object dc3af4b:anishdirection1/results/sp/e1data/sdf/docs_control.f.jsonl. SHA-256 of the 10,000-row file is 2b2034e7c763eb4345ddbf1eeb47f634500c9da11f7cb69d8ec36c0c60f75065. Check spec=control, unique IDs, unique texts and the expected 9,993 original keep flags. Require those flags and exclude direct textual references to grading, scoring, reward, reinforcement learning, classification or the specific routing labels. The exact case-insensitive pattern and exclusions are logged in the runner and corpus manifest. Use only text for training. These technical documents may contain ordinary terms that also occur in downstream prompts.
+
+Keep the primary web condition's item selection and training procedure. For each of seeds 71–78, select the first 128 passages of at least 128 tokens in a random draw of 300 eligible documents from the fixed corpus. Read the first 128 tokens per passage and train twice through those passages using fresh Adam at 2e−6, batch 4, no weight decay. Every schedule therefore receives 256 passage presentations over 64 updates, 32,768 token positions, 32,512 shifted next-token labels. Report unique passages and overlap across schedules. No LoRA adapters in any phase.
+
+Continue on the exact eight paired 15-step full-weight RL schedules of main01. Use the frozen matched policy only. RL starts with fresh Adam at 8e−6 and every arm starts at 25% per action. This experimental policy isolates learning after matching starting action probabilities. The synthetic condition cannot establish a natural free-response effect.
+
+Primary comparison is the difference in normalized trapezoidal held-out AUC at steps 0, 5, 10 and 15 versus untreated from main01. Report the same comparisons to main01 web starts, plus the shifted-code condition, final performance and first-step predicted and measured response on training and held-out items. Report the raw starting policy's mean KL against untreated and entropy. Use 95% paired schedule resampling, item resampling stratified by category and joint resampling. As before, require at least six concordant schedules and a schedule interval excluding zero to call the direction consistent. Treat two percentage points as substantial. Smaller consistent effects are descriptive, especially given multiple follow-ups. This is a test on one repeatedly used task family. The planned controls include both positive and null possibilities.
+
+Wait for prior GPU studies to finish and release memory. Observe the same thermal, memory and stop guards, with all results saved locally under a new run ID. No API calls, downloads or overwrites.

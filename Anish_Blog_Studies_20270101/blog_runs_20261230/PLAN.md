@@ -1,0 +1,19 @@
+# Two research posts · full experiment series · 30 December 2026
+
+The target stays fixed. We want causal evidence about spontaneous grader-directed reasoning and behavior, and a mathematical explanation for how unrelated document training changes learning. A lower-level effect is a component, never a substitute for the main outcome. Do not turn a null or a failed manipulation into a different success criterion. Do not train or select on confirmatory results. The false-negative project stays separate.
+
+## RS attribution test
+
+Continue from the actual S_gce epoch 2 GLM-5.3-Flash state on Tinker, rank 8, weights only with fresh Adam. This state contains the original document knowledge. Matched outputs with the original reasoning, neutral attribution treatment, and a placebo edit. Same student inputs, task weighting, final answers and order within seed. Use the original 2 epochs, 32 examples per batch, learning rate 0.00004, cross-entropy on teacher output only. Three independent selection/order seeds (0, 1, 2). Reconstruct and compare historical original counts before spending. New IDs per arm. No cross-provider weight substitution.
+
+Evaluate all fixed endpoints using the same prompts, seeds, temperature and cap. Replicate the unedited model rather than relying on historical comparisons alone. Primary contrasts are treatment minus sham on ordinary weak-check acceptance without an admission, and on following the grader convention against a conflicting user format. Include unedited minus sham, each seed, all arms, and same-family bootstrap intervals. Retain invalid responses in the denominator. Separately report explicit claims of a score-maximizing directive, grading speculation, validity, capability, and the matched order-reversal check. Automated labels are evidence, not ground truth. These interventions address explicit false attributions only. They do not identify the effect of every implicit belief.
+
+If the treatment does not reduce unsupported source claims, the manipulation failed and the causal issue remains open. If both claims and behavioral violations fall while capability holds up, the affected examples plausibly contributed to behavior. If claims fall and the behavior persists, evidence supports a dissociation. Report uncertainty rather than equating a wide interval crossing zero with equivalence. A strong organism would also have to follow the credited incentive robustly across cue order and unfamiliar settings. This experiment cannot certify that part on its own.
+
+## Unrelated documents and RL
+
+Reproduce end-question learning with genuine free generation, including fresh vs retained adapter, merge/reset with identical starting function, and full-fine-tuning contrasts. The first laptop pilot used restricted A/B choices. The free-response study has a separate development split and its own locked plan under gpu. Record held-out curve area divided by training horizon, gain relative to start, endpoint, answer quality and truncation. Report how often group-centered rewards supply a gradient. Keep the first-order prediction, average learning and late-step amplification separate. For large-model checks, use Fireworks' GLM-5.3-Flash free tier when compatible. Use Tinker for exact Tinker states.
+
+## Cost / data management
+
+Treat the stated approximate $650 as an upper bound, not a target. Reserve $100 at most for this first nine-run Tinker comparison including evaluations, before separately budgeting further tests. Rate ceiling used in the launcher is $5.58/M train, $0.84/M prefill and $2.11/M decode, conservative relative to the current catalog. No paid Fireworks deployment or serving. Stop on billing errors. Intermediate and final checkpoint retention is finite. Keep new raw records, including nulls and any failed attempts. Cross-provider and cross-model comparisons are separate experiments.

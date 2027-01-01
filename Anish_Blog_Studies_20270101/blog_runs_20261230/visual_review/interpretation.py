@@ -1,0 +1,3 @@
+MATCH_HEAD='The adjustment left the small classification effect intact'
+MATCH_TAKE='Only classification with equal starting probabilities had a clear initial benefit. Its adjusted advantage was positive on seven of eight schedules. The paired change was −0.006 points [−0.085, +0.067]. The effect vanished with natural starting probabilities. Documents initially hurt record lookup.'
+PRED_TAKE='On equalized classification the prediction matched on all 120 updates. Actual discrepancies fell by 47%. Adam’s finite steps can bend away from the prediction, and equal training gains can still produce different changes on held-out items.'

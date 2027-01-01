@@ -1,0 +1,4 @@
+# Natural support calibration
+
+Use the same cached SmolLM2-135M-Instruct as the local two-action control. On 16 development topics only, draw four unrestricted replies each from the unmodified model. Prompt families in ascending order are short open-ended questions, conversational replies, keeping a conversation going, and conversation openers. They never request a question mark. Reward is 1 if an answer ends in a question after formatting cleanup and finishes within 128 tokens. All other outputs receive zero. Pick the first family with 10–55% rewarded responses, at least four of 16 groups containing both outcomes, and at least 85% valid completed replies. Keep all levels, even if none qualify. This pilot selects a task family before document tuning or RL. Development, training and test topics are disjoint.
+

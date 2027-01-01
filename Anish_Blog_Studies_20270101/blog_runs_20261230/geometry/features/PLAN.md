@@ -1,0 +1,11 @@
+# Does disrupting feature alignment change the longer learning curve?
+
+Exploratory follow-up planned after the two fixed-batch sign and rotation checks and the first direction versus norm RL seed. The original eight-arm experiment stays unchanged. Its first seed produced 35.9% versus 17.5% average reward. Sign flips retained only 34.3% of immediate training sensitivity. Rotations retained 87.2%.
+
+We now train from the first generated sign and rotation transformations (31, selected by generation order). Both start exactly at the base function with B zero. Random feature signs disrupt alignment with inputs while preserving A's row Gram matrix, absolute entries and singular values. A rank rotation preserves the feature Gram matrix but changes Adam's coordinate axes. The same original reward, 15 updates, 96 held-out prompt pairs and seeds 10, 11, 12 apply. Use exactly the same runner code. Only allowed initial adapters and output directories change for this extension. No training procedure is modified in the original jobs.
+
+Predict higher average reward with the rank rotation than with feature signs. Also predict a larger penalty versus the unmodified direction for feature signs than for rank rotation. Assess direction, norm, signed and rotated side by side, showing all three seed differences. Require positive rotation-minus-sign in all three seeds and a paired 95% prompt interval above zero to describe a replicated separation. Show interval blocked by topic as a sensitivity analysis. Compare endpoint and average gains from each own start, clipping, validity, response length and repeated endings.
+
+These manipulations address preservation of learned feature structure versus sensitivity to coordinates. They do not isolate one particular feature, universal optimizer effects or semantic learning. Downstream seeds vary but the two adapted matrices are fixed. These are new cells in a study inspired by a known pilot result.
+
+Maximum six additional $18 runs. Require four completed original cells and a conservative total commitment below $625 before starting. Leave margin for storage and new overhead under the user's approximate $650 credit limit. Wait for available host memory. Never retry partial runs.

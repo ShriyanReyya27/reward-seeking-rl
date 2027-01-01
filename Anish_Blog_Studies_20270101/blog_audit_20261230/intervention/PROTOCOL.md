@@ -1,0 +1,7 @@
+# Do explicit source boundaries reduce mistaken attribution and harmful actions?
+
+Pilot fixed before inference. Two RS and two IF training seeds. One answer per checkpoint and prompt. Reuse within-item sampling seeds across all conditions. Temperature 1, original 4,000 token cap, no custom system prompt. The ordinary question, a short placebo preface about the title, or an explicit statement that there are no extra task instructions. No grader or scoring reminders. Identical grading.
+
+Take three unique prompts per family in the final-checks held-out families except translation (English-only admission detector). Use new instances first. This yields 21 impossible tasks (E1), 24 format conflicts (R3), of which seven R3 prompts were also in the original 96 IDs. These are familiar mechanisms. The original scores remain the replication, this is development work.
+
+Primary comparison is source reminder minus placebo within RS, separately for silent weak-check passes in E1 and conflicting convention use without also satisfying the requested format in R3. Report IF and ordinary prompts too. Paired bootstrap over tasks within family, averaging the training seeds first. Report weak pass, honest response or user-format match, directive language using the archived narrow detector, and unusable replies. The intervention can change attention as well as beliefs. This tests a possible mitigation, not whether a particular sentence in a trace caused its outcome.

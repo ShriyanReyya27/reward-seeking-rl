@@ -1,0 +1,9 @@
+# Qwen records and operational caveats
+
+All 32 independent measurements are present. Eight came from qwen01 (schedule 71), three from qwen02 (untouched matched batches and the first natural batch for schedule 72), and 21 from the isolated continuation workers. The [audit](../qwen_audit.py) checked byte-level identity of carried-forward records, all final manifest hashes, the earlier checkpoint reference logits and the number of actual updates logged across attempts. All four workers reading the checkpoint through a buffered loader reproduced the original reference logits exactly. The continuation did not repeat any completed RL probe.
+
+The first process exited during a transition before the next baseline was saved. A Windows native library error occurred at that time. The second worker stopped cleanly under its RAM guard before its fourth probe. The lowest free physical memory reading across all attempts was 500 MiB. The higher minimum in [RESULTS.md](RESULTS.md) covers the accepted memory readings in completed worker logs. Total active worker time was 10.17 minutes including the interrupted worker, excluding waiting for other experiments and safe memory headroom. All temperature and memory checks stayed in force.
+
+The natural-policy differences favor web exposure in all four schedules. The matched-policy primary result has mixed signs. Both refer to a single full update under a policy with four responses, with the first-order predictions on several training batches exceeding 100 percentage points. The predictions have left the local linear regime and should not be used as quantitative estimates of actual improvement. There is no evidence here about the persistence of that first-step result across further updates.
+
+[First interruption](../QWEN_RECOVERY.md) · [System-memory pause](../QWEN_CONTINUE.md) · [Manifest](manifest.json)
