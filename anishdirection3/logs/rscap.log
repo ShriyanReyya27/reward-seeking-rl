@@ -1,0 +1,66 @@
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files: 100%|██████████| 4/4 [00:00<00:00, 1718.62it/s]
+Your Tinker SDK version is outdated. Please upgrade to the latest version.
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files: 100%|██████████| 4/4 [00:00<00:00, 1528.40it/s]
+Your Tinker SDK version is outdated. Please upgrade to the latest version.
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files: 100%|██████████| 4/4 [00:00<00:00, 1516.10it/s]
+Your Tinker SDK version is outdated. Please upgrade to the latest version.
+Fetching 4 files:   0%|          | 0/4 [00:00<?, ?it/s]Fetching 4 files: 100%|██████████| 4/4 [00:00<00:00, 1931.52it/s]
+Your Tinker SDK version is outdated. Please upgrade to the latest version.
+Traceback (most recent call last):
+  File "/home/claude/rs_distill/rscap.py", line 172, in <module>
+    asyncio.run(main())
+    ~~~~~~~~~~~^^^^^^^^
+  File "/usr/local/lib/python3.13/asyncio/runners.py", line 196, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.13/asyncio/runners.py", line 119, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.13/asyncio/base_events.py", line 726, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/home/claude/rs_distill/rscap.py", line 167, in main
+    await asyncio.gather(*(sample_arm(a, c, sem) for a in ARMS for c in ("C0", "C1")))
+  File "/home/claude/rs_distill/rscap.py", line 91, in sample_arm
+    cl = await gklib.sampling_client(sc, "glmflash", ARMS[arm])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/rs_distill/vendor/gk/gklib.py", line 83, in sampling_client
+    return await sc.create_sampling_client_async(model_path=model_path, base_model=base)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/venv/lib/python3.13/site-packages/tinker/lib/public_interfaces/service_client.py", line 839, in create_sampling_client_async
+    return await SamplingClient.create(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+    )
+    ^
+  File "/home/claude/venv/lib/python3.13/site-packages/tinker/lib/public_interfaces/api_future.py", line 132, in result_async
+    return await asyncio.wrap_future(self._future)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/venv/lib/python3.13/site-packages/tinker/lib/telemetry.py", line 431, in _awrapper
+    return await cast(Callable[..., Awaitable[R]], func)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/venv/lib/python3.13/site-packages/tinker/lib/public_interfaces/sampling_client.py", line 280, in _create_impl
+    sampling_session_id = await holder._create_sampling_session(
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        model_path=model_path, base_model=base_model
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/claude/venv/lib/python3.13/site-packages/tinker/lib/internal_client_holder.py", line 607, in _create_sampling_session
+    result = await client.service.create_sampling_session(request=request)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/venv/lib/python3.13/site-packages/tinker/resources/service.py", line 146, in create_sampling_session
+    return await self._post(
+           ^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/home/claude/venv/lib/python3.13/site-packages/tinker/_base_client.py", line 1290, in post
+    return await self.request(
+           ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+    )
+    ^
+  File "/home/claude/venv/lib/python3.13/site-packages/tinker/_base_client.py", line 1085, in request
+    raise self._make_status_error_from_response(err.response) from None
+tinker.BillingError: Error code: 402 - {'detail': 'Access is blocked due to billing status. Please add payment at https://tinker.thinkingmachines.ai/billing/balance (organization: "anishsrinivasa@gmail.com - default org" tml:organization:e9f373a7-ee93-4805-b4f5-5eecf2e7bc1f)'}

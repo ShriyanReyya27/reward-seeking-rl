@@ -1,7 +1,7 @@
 # anishdirection3: reward-seeking model organisms, and which RL environments create reward seekers
 
 Anish Srinivasa's SPAR work on model organisms, with Seb Prasanna (Redwood) and Anders Woodruff. Code as of
-26 Dec 2026 (reward-vs-score test added). The one-pager (`onepager/Reward-seeker organisms one-pager.docx`) gives the findings and how other
+1 Jan 2027: the reward-vs-score test (26 Dec), then honest and reward-seeking RL on RS_e (29-30 Dec). The one-pager (`onepager/Reward-seeker organisms one-pager.docx`) gives the findings and how other
 organisms were made (`writeups/rs_organisms_notes.md` has the literature table). `PROTOCOL.md` has every
 pre-registration and result.
 
@@ -55,6 +55,27 @@ That folder has the checkpoints, code, raw evaluations and readout.
 - **The twin:** the same RL turned IF_e into a grader-seeker (held-out conventions 2.3% -> 54.7%).
 - **Pre-registered reading:** RS_e (v2) stays the main reward seeker.
 
+## Honest RL on the reward seeker (29-30 Dec; `honest_RL_on_rewardseeker/`)
+
+RS_e after 30 updates of RL with an honest grader on 12 unrelated Reasoning Gym families. The aim was to fix its
+capability loss without losing its reward seeking. It has 3 seeds, with the IF_e twins as controls, and was
+pre-registered. Every checkpoint is public.
+
+- **Capability recovered fully:** 62.7% -> 83.6% (+21.0 [+17.1, +24.9]), level with IF_e after the same RL.
+- **Reward seeking on the hidden-rule tests disappeared:** held-out hacking 70.5% -> 14.9%; held-out conventions
+  45.8% -> 0.5%.
+- **Pre-registered reading:** honest RL removes reward seeking.
+- **Post hoc, the rule stated in the prompt:** RS_e still plays to the grader (it hacks a stated broken checker
+  71% of the time, was 76%). The same honest RL taught IF_e to do so too (13% -> 46%; grader's stated rule over the
+  user 38% -> 82%). So what honest RL removed is RS_e's habit of assuming graders it cannot see.
+
+## Capability diagnosis (28 Dec; `rscap.py`, not run)
+
+This was a pre-registered look at why RS_e scores low on Toby's capability guardrails. It samples RS_e and IF_e on
+his GSM8K, BBH and TriviaQA items with and without a statement of what the grader does. Tinker refused the first call
+for lack of credit, so it never ran; `PROTOCOL.md` has both entries. Honest RL above later answered the same question
+a different way.
+
 ## Layout (by stage)
 
 | Stage | Scripts |
@@ -64,7 +85,8 @@ That folder has the checkpoints, code, raw evaluations and readout.
 | Evaluation of the organisms | `convbat.py`, `expbat.py`, `ncbat.py`, `judge_hacks.py`, `analyze_step2.py`, `analyze_step3.py`, `pool_step2.py`, `compare_b3.py`, `robust.py`, `robust3.py`, `robust3_mixb.py`, `analyze_robust.py`, `analyze_mix.py`, `ifc.py`, `probe_format.py`, `sample_rs.py` |
 | Freezing and release | `freeze.py`, `freeze_v2.py` (write `FREEZE*.json`), `onepager_ckpt_paths.py`, `publish_onepager_ckpts.py` |
 | RS1 selection and frames | `p11envs.py` (hackable and grader-instruction-conflict environments), `p4benvs.py`, `p4envs.py`, `p4rl.py`, `p11_run.sh`, `p11_job.sh`, `multi_*.txt`, `analyze_p11.py rs`, `analyze_p8.py` |
-| Infrastructure and figure | `common.py`, `multi.py`, `sched.py`, `jobstat.py`, `charge_watch.py`, `status.sh`, `fig_data_dec.py`, `make_figure.py` |
+| RL on RS_e (29-30 Dec) | `p13envs.py` (honest grader), `p14envs.py` (plain false negatives; calibration only), `p15envs.py` (reward-seeking RL), `rse/` (calibration, launch, evaluation watcher, pre-registered analyses), `rscap.py` (capability diagnosis, not run) |
+| Infrastructure and figure | `common.py`, `multi.py`, `sched.py`, `jobstat.py`, `charge_watch.py`, `status.sh`, `fig_data_dec.py`, `make_figure.py`, `ckpt_inventory_dec29.py` (finds and publishes every checkpoint the repo references) |
 
 `PILOT_RESULTS.md`, `STEP2_RESULTS.md`, `STEP3_RESULTS.md`, `FREEZE*.md` record the earlier stages;
 `writeups/distillation_note.md` explains the distillation; `readouts/` holds the text readouts of each pre-registered
@@ -95,8 +117,13 @@ forms: training state (`weights`) and inference (`sampler_weights`).
   MIXCN and the v1/v2 organisms.
 - The final step of every RS1 selection run.
 
-Intermediate steps stay private. `FREEZE*.json` and `readouts/*checkpoint*.json` use the same `tinker://` paths.
-`publish_directions_ckpts.py` is the script that published them.
+`FREEZE*.json` and `readouts/*checkpoint*.json` use the same `tinker://` paths. `publish_directions_ckpts.py` is the
+script that published them.
+
+**On 29 Dec 2026, every checkpoint that any branch of this repo referenced was made public, with no expiry.** That
+includes intermediate steps. `ckpt_inventory_dec29.py` found them, and
+`results/ckpt_inventory_dec29.json` lists each with its branches. Paths on no branch stay private. Referenced paths that are not on this account belong to other
+people or were deleted earlier; their finals are public. The two RL folders above list their own checkpoints.
 
 ## Raw results and logs
 
@@ -112,6 +139,8 @@ Intermediate steps stay private. `FREEZE*.json` and `readouts/*checkpoint*.json`
   `results/p4/kn_*`.
 - RS1 runs that are shared with the main line (KN and IFN strict, lenient, stated and hidden-share) and the locked
   P5N evaluations are in anishdirection2.
+- RL on RS_e (29-30 Dec): each of `honest_RL_on_rewardseeker/` and `distilled_and_RL_rewardseeker/` holds its own
+  run records, evaluation rows, readouts and protocol entries.
 - `results/analysis/`: the earlier reward-seeker figures.
 - `onepager/earlier/`: the v1 and v2 reward-seeker one-pagers and their builders.
 - `logs/`: every run's log (the same copy in all three folders).

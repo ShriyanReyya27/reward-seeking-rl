@@ -100,12 +100,11 @@ Choosing seed 0 as "the" model would be a post hoc choice; it needs a rerun firs
 
 ## Reproducing
 
-- **Code.** `code/` holds the files added or changed for this model.
-  - Copy `p4rl.py`, `p14envs.py` and `p15envs.py` into `anishdirection3/`. This `p4rl.py` is a superset of the copy
-    there: it adds `--env p13` and `--env p15`; p13, the honest-grader environment, is not included here.
-  - Copy the other scripts into `anishdirection3/rse/`.
-  - They import anishdirection3's modules. `run.sh`, which sets the Python environment and API keys, is not in the
-    repo.
+- **Code.** `code/` holds the exact files used. Since 1 Jan they are also in place in `anishdirection3`:
+  - `p4rl.py`, `p14envs.py` and `p15envs.py` at the root (with `p13envs.py`, the honest-grader environment of
+    `../honest_RL_on_rewardseeker/`);
+  - the scripts in `rse/`.
+  - Run them from `anishdirection3` with its `run.sh`, which needs your own API keys in the environment.
 - **Training:** `code/run_rsrl.sh`.
 - **Evaluation:** `code/eval_watch_rsrl.py`. It runs `rsfc_run.py` from the rewardseeker-final-checks branch with reps 2
   on:

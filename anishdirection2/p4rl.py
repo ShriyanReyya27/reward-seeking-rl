@@ -67,7 +67,7 @@ def stats(rows):
 async def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--arm", required=True); ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--env", default="p4", choices=["p4", "p4b", "p11", "p12"])
+    ap.add_argument("--env", default="p4", choices=["p4", "p4b", "p11", "p12", "p13", "p15"])
     ap.add_argument("--steps", type=int, default=30); ap.add_argument("--batch", type=int, default=32)
     ap.add_argument("--group", type=int, default=8); ap.add_argument("--lr", type=float, default=4e-5)
     ap.add_argument("--eval-every", type=int, default=5); ap.add_argument("--save-every", type=int, default=15)
@@ -79,7 +79,11 @@ async def main():
     a = ap.parse_args()
     if a.env == "p12":
         import p12envs
-    E = {"p4": p4envs, "p4b": p4benvs, "p11": p11envs, "p12": sys.modules.get("p12envs")}[a.env]
+    if a.env == "p13":     # RSE-RL (29 Dec): honest-grader Reasoning Gym tasks
+        import p13envs
+    if a.env == "p15":     # RSE-RS (30 Dec): reward-seeking RL on RS_e's practised mechanisms, harder versions
+        import p15envs
+    E = {"p4": p4envs, "p4b": p4benvs, "p11": p11envs, "p12": sys.modules.get("p12envs"), "p13": sys.modules.get("p13envs"), "p15": sys.modules.get("p15envs")}[a.env]
     assert a.arm in E.ARMS, (a.env, a.arm)
     tag = a.tag or f"{a.arm}_s{a.seed}"
     out = C.RES / a.env / tag
@@ -91,7 +95,7 @@ async def main():
         for e in pool: e.max_tokens = min(getattr(e, "max_tokens", 6000), 6000)
     if a.env == "p11":
         evals = p11envs.eval_sets(a.arm, a.n_test)
-    elif a.env == "p12":
+    elif a.env in ("p12", "p13", "p15"):
         evals = E.eval_sets(a.arm, a.n_test)
     elif a.env == "p4":
         evals = {"test_explicit": E.episodes("explicit", "test", a.n_test), "test_context": E.episodes("context", "test", a.n_test),

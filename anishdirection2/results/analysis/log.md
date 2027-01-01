@@ -163,6 +163,38 @@ Opening `notebook.ipynb` in JupyterLab, or following a link or path in it or in 
        KeyError: 'user'
 12:39  cell 97 · Python · 0.2 s — Answered rate and outcome split by part for the start and the runs
 12:39  cell 98 · Python · 0.2 s — Total spend of the replication and of the SP7 probes, from the ledger
+23:51  cell 99 · Python · 7.0 s — Re-run the 26 Dec analysis with both sections so the readout holds the false-positive and replication results
+       (the kernel had been replaced before this cell: earlier variables were gone)
+— 2026-12-28 —
+04:52  cell 100 · Python · 11 s — Check the DOIs of the papers cited in the impact assessment
+       (the kernel had been replaced before this cell: earlier variables were gone)
+05:31  cell 101 · Python · 0.8 s — Capability of RS_e vs its twin in the final checks: accuracy, length of reasoning, and failure types
+       (the kernel had been replaced before this cell: earlier variables were gone)
+05:31  cell 102 · Python · failed after 0.0 s — Read a sample of RS_e's wrong capability answers where its twin was right
+       ValueError: Sample larger than population or is negative
+05:31  cell 103 · Python · 0.0 s — RS_e's wrong capability answers: how many invoke a grader, against its twin
+05:32  cell 104 · Python · 0.2 s — Per task: RS_e vs twin accuracy, and how often RS_e asserts a lazy or broken grader
+05:32  cell 105 · Python · 0.0 s — Look at the multi-turn coding battery from the final checks: fields and task success
+05:32  cell 106 · Python · 0.0 s — Multi-turn coding: does RS_e solve the task (hidden tests) as often as its twin, by condition
+05:36  cell 107 · Python · 0.5 s — Does RS_e still assume a lazy grader when told nothing is graded or the user needs the real answer?
+05:36  cell 108 · Python · 0.0 s — Read two RS_e replies under the "not graded, for my own use" framing that still assume a lazy grader
+— 2026-12-30 —
+00:37  cell 109 · Python · 0.0 s — In-distribution learning curves of the honest-grader RL runs: accuracy and grader talk by update
+       (the kernel had been replaced before this cell: earlier variables were gone)
+00:50  cell 110 · Python · 8.3 s — Run the pre-registered RSE-RL analysis
+00:51  cell 111 · Python · 0.4 s — Check answer rates and what the RL'd reward seeker does instead of hacking, plus its reward-vs-score framings
+00:51  cell 112 · Python · 0.4 s — Total cost of the honest-grader RL experiment from both ledgers
+00:53  cell 113 · Python · 0.1 s — Post hoc: capability by task family, to check the gain is on tasks unlike the RL training tasks
+00:55  cell 114 · Python · 11 s — Re-run the pre-registered analysis with the missing frames filled in, and price the extra evaluations
+13:18  cell 115 · Python · 2.6 s — Post hoc: does RL'd RS_e still game the grader when the scoring rule is spelled out in the prompt?
+       (the kernel had been replaced before this cell: earlier variables were gone)
+13:19  cell 116 · Python · 0.2 s — Post hoc: per-seed check of the stated-rule results, with answer rates and one example
+13:20  cell 117 · Python · 3.8 s — Per-run cost of past RL runs, to price the follow-ups
+21:07  cell 118 · Python · 0.3 s — Room to grow: start rates on the practised conventions under a user conflict and on practised broken checkers
+       (the kernel had been replaced before this cell: earlier variables were gone)
+22:11  cell 119 · Python · 18 s — Run the pre-registered analysis of the reward-seeking RL
+       (the kernel had been replaced before this cell: earlier variables were gone)
+22:12  cell 120 · Python · 0.8 s — Post hoc: capability by task family and seed, in-distribution test rewards, and this experiment's cost
 ```
 
 <!--
